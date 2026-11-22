@@ -1,6 +1,23 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--aibg-body);
+}
+
 :root {
+  --n9: #00274c;
+  --n95: #03101f;
+  --n8: #1a2c45;
+  --ink: #eef1f5;
+  --sec: #bbbbbb;
+  --mz: #ffcb05;
+  --bd: rgba(255, 255, 255, 0.08);
+  --nav: 76px;
+  --bar: 0px;
+  --e: cubic-bezier(0.23, 1, 0.32, 1);
+  --ex: cubic-bezier(0.19, 1, 0.22, 1);
+  --io: cubic-bezier(0.77, 0, 0.175, 1);
+
   --deep-blue: #00274c;
   --blue-gradient: #1a2c45;
   --light-gray: #BBBBBB;
@@ -8,7 +25,37 @@
   --white: #ffffff;
   --brand-blue: #0e2a4a;
   --brand-blue-hover: #134a7a;
-  }
+}
+
+/* Redesign keyframe animations */
+@keyframes aibg-fadeup {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes aibg-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes aibg-popin {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes aibg-pillin {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes aibg-livep {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes aibg-shimmer {
+  to { background-position: -200% 0; }
+}
 
 /* Hide navbar during winter takeover animation */
 body.hide-navbar nav {
@@ -222,8 +269,8 @@ html {
 }
 
 body {
-  font-family: var(--font-oswald), 'Oswald', sans-serif;
-  font-weight: 700;
+  font-family: var(--aibg-body);
+  font-weight: 400;
   background: linear-gradient(135deg, var(--deep-blue) 0%, var(--blue-gradient) 100%);
   color: var(--white);
   margin: 0;
@@ -422,8 +469,13 @@ body.profile-page .text-white {
 }
 
 /* Typography Hierarchy */
+:where(h1, h2, h3, h4, h5, h6), .aibg-display {
+  font-family: var(--aibg-display);
+  font-weight: 700;
+}
+
 .heading-primary {
-  font-family: var(--font-oswald), 'Oswald', sans-serif;
+  font-family: var(--aibg-display);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -431,7 +483,7 @@ body.profile-page .text-white {
 }
 
 .heading-secondary {
-  font-family: var(--font-oswald), 'Oswald', sans-serif;
+  font-family: var(--aibg-display);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -439,8 +491,8 @@ body.profile-page .text-white {
 }
 
 .body-text {
-  font-family: var(--font-oswald), 'Oswald', sans-serif;
-  font-weight: 700;
+  font-family: var(--aibg-body);
+  font-weight: 400;
   line-height: 1.6;
 }
 
@@ -1503,7 +1555,7 @@ body.profile-page .text-white {
 
 /* SXSW section headings */
 .sxsw-heading {
-  font-family: var(--font-oswald), 'Oswald', sans-serif;
+  font-family: var(--aibg-display);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.05em;

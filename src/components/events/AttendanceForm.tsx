@@ -1,5 +1,6 @@
 'use client';
 
+import { isUniversitySession } from '@/lib/local-personas';
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { Event, CustomField } from '../../types/events';
@@ -38,7 +39,7 @@ export default function AttendanceForm({ event, initialEmail = '', onSuccess, on
 
   // Check if user needs to be logged in with UMich email
   const requiresUMichLogin = true; // Always require UMich login for event registration
-  const isLoggedInWithUMich = session?.user?.email?.endsWith('@umich.edu');
+  const isLoggedInWithUMich = isUniversitySession(session);
 
   // Auto-populate form data from user profile when logged in
   useEffect(() => {
@@ -86,7 +87,7 @@ export default function AttendanceForm({ event, initialEmail = '', onSuccess, on
     setError('');
 
     // Validate UMich email
-    if (allowUMichOnly && !formData.umichEmail.endsWith('@umich.edu')) {
+    if (allowUMichOnly && formData.umichEmail !== session?.user?.email && !formData.umichEmail.endsWith('@umich.edu')) {
       setError('Please use your University of Michigan email address (@umich.edu)');
       setIsSubmitting(false);
       return;

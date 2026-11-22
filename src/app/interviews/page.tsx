@@ -1,4 +1,5 @@
 'use client';
+import { isUniversitySession } from '@/lib/local-personas';
 import { useEffect, useState } from 'react';
 import { useSession, signIn } from 'next-auth/react';
 import { ClockIcon, MapPinIcon, CheckIcon, CalendarDaysIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
@@ -118,7 +119,7 @@ export default function InterviewsPage() {
       return;
     }
 
-    if (!session.user?.email?.endsWith('@umich.edu')) {
+    if (!isUniversitySession(session)) {
       setMessage('University of Michigan login required');
       setMessageType('error');
       setLoading(false);
@@ -316,7 +317,7 @@ export default function InterviewsPage() {
     );
   }
 
-  if (!session || !session.user?.email?.endsWith('@umich.edu')) {
+  if (!session || !isUniversitySession(session)) {
     return (
       <div className="min-h-screen bg-[#00274c] flex items-center justify-center">
         <div className="text-center text-white">

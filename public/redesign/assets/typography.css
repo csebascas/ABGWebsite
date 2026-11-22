@@ -1,0 +1,18 @@
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('/redesign/assets/source-sans-3-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/redesign/assets/e3e520cb7468f2ef.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --aibg-body: 'Source Sans 3', system-ui, sans-serif;
+  --aibg-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}

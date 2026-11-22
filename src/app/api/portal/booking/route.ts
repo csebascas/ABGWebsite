@@ -190,18 +190,20 @@ export async function POST(request: NextRequest) {
       ? new Date(slot.endTime) 
       : new Date(startTime.getTime() + slot.durationMinutes * 60000);
     
-    const calendarResult = await createCalendarEvent({
-      summary: `ABG ${slotKindLabel}: ${applicantName} & ${slot.hostName}`,
-      description: `${slotKindLabel} between ${applicantName} and ${slot.hostName} for ABG Recruitment.\n\n${slot.meetingUrl ? `Join meeting: ${slot.meetingUrl}` : ''}`.trim(),
-      location: slot.location || slot.meetingUrl || 'TBD',
-      startTime: startTime.toISOString(),
-      endTime: endTime.toISOString(),
-      attendees: [
-        { email: session.user.email!, displayName: applicantName },
-        { email: slot.hostEmail, displayName: slot.hostName },
-      ],
-      meetingUrl: slot.meetingUrl,
-    });
+    const calendarResult = session.user.isLocalPersona
+      ? { success: false, error: 'Calendar delivery is disabled for local test accounts.' }
+      : await createCalendarEvent({
+          summary: `ABG ${slotKindLabel}: ${applicantName} & ${slot.hostName}`,
+          description: `${slotKindLabel} between ${applicantName} and ${slot.hostName} for ABG Recruitment.\n\n${slot.meetingUrl ? `Join meeting: ${slot.meetingUrl}` : ''}`.trim(),
+          location: slot.location || slot.meetingUrl || 'TBD',
+          startTime: startTime.toISOString(),
+          endTime: endTime.toISOString(),
+          attendees: [
+            { email: session.user.email!, displayName: applicantName },
+            { email: slot.hostEmail, displayName: slot.hostName },
+          ],
+          meetingUrl: slot.meetingUrl,
+        });
 
     // Update booking with calendar event details if created
     if (calendarResult.success && calendarResult.eventId) {
@@ -287,7 +289,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Delete the Google Calendar event if it exists
-    if (booking.calendarEventId) {
+    if (booking.calendarEventId && !session.user.isLocalPersona) {
       await deleteCalendarEvent(booking.calendarEventId);
     }
 

@@ -1,0 +1,94 @@
+{
+  "stories": [
+    {
+      "slug": "aibc",
+      "title": "The first Michigan AI Business Conference",
+      "summary": "A keynote by Jennifer Marsman of Microsoft, with speakers from JPMorgan, Citi and Bank of America.",
+      "date": "October 23, 2026",
+      "category": "Conference",
+      "image": "/redesign/assets/1d524ad18c315f93.webp",
+      "alt": "Five panelists on stage behind large AIBC letters and a maize block M, seen over the audience",
+      "paragraphs": [
+        "On October 23, 2026, AI Business Group hosted the first annual Michigan AI Business Conference at Michigan Ross.",
+        "Jennifer Marsman of Microsoft gave the keynote. Speakers and panelists from JPMorgan, Citi, Bank of America, Detroit Venture Partners, ID Ventures, eLab Ventures and Traliant took the stage, including a panel on AI inside the world’s biggest banks and funds. Jacob Walker of BNY and Josh Spiewak of NorthStar Advisory Group led sessions over lunch.",
+        "Julia Lotz, AIBG President, and Michael Koury, VP Conferences, hosted the day."
+      ],
+      "quote": "A panel on AI inside the world’s biggest banks and funds.",
+      "photos": [
+        {
+          "src": "/redesign/assets/faba1a5c3f2c8d06.webp",
+          "alt": "Two AIBG hosts at the front of a full lecture hall under the conference title slide"
+        },
+        {
+          "src": "/redesign/assets/2bb195eeea9deb3e.webp",
+          "alt": "A panel on AI inside the world’s biggest banks and funds, seen from the back of the room"
+        },
+        {
+          "src": "/redesign/assets/0bf5034e5b1b8999.webp",
+          "alt": "A fireside chat in armchairs in front of a maize block M"
+        },
+        {
+          "src": "/redesign/assets/ad2b0bba401c0c48.webp",
+          "alt": "Students in suits filling the rows of the lecture hall"
+        }
+      ]
+    },
+    {
+      "slug": "sxsw",
+      "title": "AIBG at SXSW 2026",
+      "summary": "Three panels, an AIBG-led AI workshop and alumni networking in Austin.",
+      "date": "March 2026",
+      "category": "Trip",
+      "image": "/redesign/assets/528dea2fc82434d6.jpg",
+      "alt": "Ten AIBG members with SXSW badges in front of a block M flag",
+      "paragraphs": [
+        "In March 2026, a group of AIBG members took Michigan to SXSW in Austin.",
+        "They took part in three panels and led an AI workshop of their own, then met Michigan alumni at a networking event."
+      ],
+      "quote": "Three panels and an AI workshop of our own.",
+      "photos": [
+        {
+          "src": "/redesign/assets/8372ee0ddf9bb68b.jpg",
+          "alt": "Two panelists on stage at a session on innovation and the future of work"
+        },
+        {
+          "src": "/redesign/assets/b0059650a5114143.jpg",
+          "alt": "Laptops and monitors at the AIBG livestream desk"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "slug": "fluently",
+      "title": "Original Startup Application",
+      "partner": "Fluently",
+      "dates": "Oct 2025 – Dec 2025",
+      "problem": "Hiring interviews often judge accent and English fluency instead of skill. Fluently set out to remove that bias.",
+      "built": [
+        "A native language AI interview platform that assesses candidates in their own language, so the evaluation is about real skill sets rather than communication style.",
+        "Interview prep with follow-up questions and technical practice.",
+        "Matching candidates with nearby job opportunities."
+      ],
+      "results": [
+        "Beta — A working beta model, completed by the end of the semester",
+        "2 — Pitch competitions entered: South by Southwest and the China Entrepreneurship competition on campus"
+      ]
+    },
+    {
+      "slug": "hitachi-digital-services",
+      "title": "AI-Powered Funding Chatbot",
+      "partner": "Hitachi Digital Services",
+      "dates": "Jan 2026 – Apr 2026",
+      "problem": "Hitachi’s sales and partnerships teams needed a faster way to find funding programs and incentives from cloud partners like AWS and GCP.",
+      "built": [
+        "A proof-of-concept AI chatbot that surfaces available funding programs and incentives on request.",
+        "A Retrieval-Augmented Generation knowledge base behind it, built from the partners’ program information."
+      ],
+      "results": [
+        "PoC — A proof of concept the teams could use to find funding information",
+        "2 — Cloud partners’ programs covered: AWS and GCP"
+      ]
+    }
+  ]
+}

@@ -4,169 +4,18 @@
 <script>window.__resources = {"https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js": "/redesign/assets/d949f1c3687aedad.js", "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js": "/redesign/assets/35f4f974f4b2bcd4.js"}</script>
 <meta charset="utf-8">
 <title>AIBG homepage</title>
+<script defer src="/redesign/assets/dev-panel.js"></script>
 <script src="/redesign/assets/recruitment.js"></script>
 <script src="/redesign/assets/00a6121902a91ff4.js"></script>
 <link rel="stylesheet" href="/redesign/assets/application-panel.css">
+<link rel="stylesheet" href="/redesign/assets/public-cursor.css">
+<script type="module">import { mountPublicCursor } from '/redesign/assets/public-cursor.mjs'; mountPublicCursor();</script>
+<link rel="stylesheet" href="/redesign/assets/typography.css">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<style>/* vietnamese */
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2z3nWuYMBYrp0xg.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2z3jWuYMBYrp0xg.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* latin */
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/redesign/assets/e3e520cb7468f2ef.woff2") format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* cyrillic-ext */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wIaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-}
-/* cyrillic */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wsaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-/* greek-ext */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wMaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+1F00-1FFF;
-}
-/* greek */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wwaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-/* vietnamese */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wAaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wEaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* latin */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3w8aZejf5Hc.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* cyrillic-ext */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wIaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-}
-/* cyrillic */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wsaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-/* greek-ext */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wMaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+1F00-1FFF;
-}
-/* greek */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wwaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-/* vietnamese */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wAaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wEaZejf5HdF8Q.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* latin */
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3w8aZejf5Hc.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-</style>
+
 <style>
 body{margin:0;background:#041830}
 a{color:inherit;text-decoration:none}
@@ -755,7 +604,7 @@ a{color:inherit;text-decoration:none}
 .mbar{border:0;width:100%;font-family:inherit;cursor:pointer}
 .fbtn{display:block;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 </style>
-</helmet>
+<style>.sign-in-link{display:inline-flex;align-items:center;min-height:40px;color:#fff;font-weight:600;white-space:nowrap}.sign-in-link:hover{text-decoration:underline}.r .sign-in-link:focus-visible{outline-color:white}@media(max-width:767px){.nav .navr{gap:12px}}@media(max-width:380px){.nav .navr{gap:8px}.nav .bn{padding:0 10px}}</style></helmet>
 <div class="r {{ curCls }} {{ barCls }}" ref="{{ setRoot }}">
 <div class="prog" aria-hidden="true" ref="{{ setProg }}"></div>
 <header class="nav" ref="{{ setNav }}">
@@ -778,6 +627,7 @@ a{color:inherit;text-decoration:none}
 <a href="/events/" class="lk">Events</a>
 
 <a href="mailto:ABGPartnerships@umich.edu" class="lk">Partner with us</a>
+<a class="sign-in-link" href="/auth/signin">Sign in</a>
 <button type="button" class="menub" sc-camel-on-click="{{ openMenu }}" aria-expanded="{{ menuExp }}" aria-controls="menu-sheet">Menu</button>
 <button type="button" class="bn" data-cursor="dark" sc-camel-on-click="{{ openApply }}" aria-label="{{ applyLabel.cur }}"><span class="rt"><span class="rt-in {{ applyLabel.anim }}"><span aria-hidden="true">{{ applyLabel.prev }}</span><span>{{ applyLabel.cur }}</span></span></span></button>
 </nav>
@@ -789,6 +639,8 @@ a{color:inherit;text-decoration:none}
 <aside id="menu-sheet" class="isheet msheet" role="dialog" aria-modal="true" aria-label="Menu" ref="{{ setMenuBox }}">
 <button type="button" class="isx" sc-camel-on-click="{{ closeMenu }}" ref="{{ setMenuX }}">Close</button>
 <nav aria-label="Menu">
+<a href="/auth/signin">Sign in</a>
+<a href="/member">Member hub</a>
 <sc-if value="{{ confNav }}" hint-placeholder-val="{{ false }}"><a href="/conference/">Conference</a></sc-if>
 <a href="/projects/">Projects</a>
 <a href="/internships/">Internships</a>
@@ -822,7 +674,7 @@ a{color:inherit;text-decoration:none}
 <p class="lbl fu" style="animation-delay: 0ms">University of Michigan</p>
 <h1 class="hd h1" aria-label="AI Business Group"><span class="m" aria-hidden="true"><span class="li" style="animation-delay: 100ms">AI Business</span></span><span class="m" aria-hidden="true"><span class="li" style="animation-delay: 180ms">Group</span></span></h1>
 <p class="lead fu">Students building applied AI with real companies.</p>
-<div class="hact fu" style="animation-delay: 350ms"><button type="button" class="bp" data-cursor="dark" sc-camel-on-click="{{ openApply }}"><span class="bp-l">Apply to AIBG</span><span class="bp-c"><svg sc-camel-view-box="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg sc-camel-view-box="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button><a href="/general-membership/" class="bs"><span>Become a member</span></a></div>
+<div class="hact fu" style="animation-delay: 350ms"><button type="button" class="bp" data-cursor="dark" sc-camel-on-click="{{ openApply }}"><span class="bp-l">{{ applyLabel.cur }}</span><span class="bp-c"><svg sc-camel-view-box="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg sc-camel-view-box="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button><a href="/general-membership/" class="bs"><span>Become a member</span></a></div>
 <section class="hero-calendar" aria-labelledby="hero-calendar-title">
 <div class="calendar-head"><h2 class="hd" id="hero-calendar-title">Upcoming events</h2><a class="tl" href="/events/">Full calendar →</a></div>
 <sc-if value="{{ ev.show }}"><div class="calendar-event"><div class="evd" aria-hidden="true"><span class="evm">{{ ev.month }}</span><b class="evn">{{ ev.day }}</b></div><div><a class="calendar-title" href="{{ ev.url }}">{{ ev.title }}</a><p>{{ ev.when }}</p><p>{{ ev.location }}</p></div></div></sc-if>
@@ -832,29 +684,7 @@ a{color:inherit;text-decoration:none}
 <div class="hcr">
 <div class="hph" ref="{{ setHph }}">
 <div class="frame media"><img src="/redesign/assets/aibg-group.jpeg" alt="AIBG members together on the stairs at Michigan Ross"></div>
-<sc-if value="{{ card.rec }}" hint-placeholder-val="{{ false }}">
-<aside class="evc" aria-label="Recruitment">
-<div class="evd" aria-hidden="true"><span class="evm">{{ card.rm }}</span><span class="evn">{{ card.rd }}</span></div>
-<div class="evt">
-<p class="lbl">Project team recruitment</p>
-<h2><span class="rt"><span class="rt-in {{ card.title.anim }}"><span aria-hidden="true">{{ card.title.prev }}</span><span>{{ card.title.cur }}</span></span></span></h2>
-<p class="evl" data-placeholder="true">{{ card.recLine }}</p>
-<sc-if value="{{ card.hasSessions }}" hint-placeholder-val="{{ false }}"><ul class="evs" data-placeholder="true"><sc-for list="{{ card.sessions }}" as="x" hint-placeholder-count="2"><li>Info session · {{ x.date }}</li></sc-for></ul></sc-if>
-<button type="button" class="evr tl" sc-camel-on-click="{{ openApply }}">{{ card.recCta }} →</button>
-</div>
-</aside>
-</sc-if>
-<sc-if value="{{ card.conf }}" hint-placeholder-val="{{ false }}">
-<aside class="evc" aria-label="Conference">
-<div class="evd" aria-hidden="true"><span class="evm">Oct</span><span class="evn">2027</span></div>
-<div class="evt">
-<p class="lbl">Tickets on sale</p>
-<h2><span class="rt"><span class="rt-in {{ card.title.anim }}"><span aria-hidden="true">{{ card.title.prev }}</span><span>{{ card.title.cur }}</span></span></span></h2>
-<p class="evl" data-placeholder="true">{{ card.confLine }}<br>Tickets: {{ card.price }}</p>
-<a class="evr tl" href="/conference/">Get tickets →</a>
-</div>
-</aside>
-</sc-if>
+
 
 </div>
 </div>
@@ -1063,7 +893,7 @@ a{color:inherit;text-decoration:none}
 <div class="fgrid">
 <div class="fl"><a href="/" aria-label="AI Business Group home"><img src="/redesign/assets/aibg-logo.png" alt="AIBG, AI Business Group"></a><p>AI Business Group at the University of Michigan.</p></div>
 <div class="fc"><p class="lbl">Contact</p><a href="mailto:ABGContact@umich.edu" class="tl">ABGContact@umich.edu</a><a href="mailto:ABGPartnerships@umich.edu" class="tl">ABGPartnerships@umich.edu</a><a href="mailto:ABGRecruitment@umich.edu" class="tl">ABGRecruitment@umich.edu</a></div>
-<div class="fc"><p class="lbl">Explore</p><a href="/conference/">Conference</a><a href="/projects/">Projects</a><a href="/internships/">Internships</a><a href="/events/">Events</a><a href="/recruitment/">Recruitment</a><a href="/team">Team</a><a href="/sxsw">SXSW</a></div>
+<div class="fc"><p class="lbl">Explore</p><a href="/conference/">Conference</a><a href="/projects/">Projects</a><a href="/internships/">Internships</a><a href="/events/">Events</a><a href="/recruitment/">Recruitment</a><a href="/people">People</a><a href="/sxsw">SXSW</a></div>
 <div class="fc"><p class="lbl">Get involved</p><button type="button" class="fbtn" sc-camel-on-click="{{ openApply }}">Apply to AIBG</button><a href="/general-membership/">Become a member</a><a href="/portal/">Applicant portal</a><a href="https://www.instagram.com/aibusinessgroup_/">Instagram</a><a href="https://www.linkedin.com/company/abgumich/">LinkedIn</a></div>
 </div>
 <p class="mark hd" data-rv="1" aria-label="AI Business Group"><sc-for list="{{ markLetters }}" as="t"><span class="lt" aria-hidden="true"><span style="transition-delay: {{ t.d }}ms">{{ t.c }}</span></span></sc-for></p>
@@ -1124,7 +954,7 @@ a{color:inherit;text-decoration:none}
 <button type="button" class="pvb" sc-camel-on-click="{{ pvToggle }}" aria-expanded="{{ pvExp }}">Preview states</button>
 </div>
 </sc-if>
-<div class="cur" aria-hidden="true" ref="{{ setCursor }}"></div>
+
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:12600}}">
@@ -1350,38 +1180,7 @@ class Component extends DCLogic {
       }
     };
     document.addEventListener('keydown', this.onKey);
-    if (mm('(hover: hover) and (pointer: fine)') && this.els.cursor) {
-      this.setState({ cursorOn: true });
-      const el = this.els.cursor;
-      let x = 0, y = 0, tx = 0, ty = 0, started = false;
-      this.onMove = (e) => {
-        tx = e.clientX; ty = e.clientY;
-        if (!started) { started = true; x = tx; y = ty; }
-        const t = e.target && e.target.closest ? e.target : null;
-        let mode = '', tone = '', label = '';
-        if (t) {
-          const lab = t.closest('[data-cur]');
-          if (t.closest('input,textarea,select')) mode = 'hide';
-          else if (lab) { mode = 'label'; label = lab.dataset.cur; }
-          else if (t.closest('a,button,[role="button"]')) mode = 'ring';
-          if (t.closest('[data-cursor="dark"],.light,[aria-pressed="true"],[aria-selected="true"],.mbar')) tone = 'n';
-        }
-        el.classList.toggle('on', mode !== 'hide');
-        if (el.dataset.mode !== mode) el.dataset.mode = mode;
-        if (el.dataset.tone !== tone) el.dataset.tone = tone;
-        if (el.dataset.label !== label) el.dataset.label = label;
-        if (reduce) el.style.transform = 'translate(' + tx + 'px,' + ty + 'px)';
-      };
-      this.onOut = (e) => { if (!e.relatedTarget) el.classList.remove('on'); };
-      this.onBlur = () => el.classList.remove('on');
-      window.addEventListener('pointermove', this.onMove, { passive: true });
-      document.addEventListener('mouseout', this.onOut);
-      window.addEventListener('blur', this.onBlur);
-      if (!reduce) {
-        const tick = () => { x += (tx - x) * 0.22; y += (ty - y) * 0.22; el.style.transform = 'translate(' + x + 'px,' + y + 'px)'; this.raf = requestAnimationFrame(tick); };
-        this.raf = requestAnimationFrame(tick);
-      }
-    }
+
   }
   componentWillUnmount() {
     ['io', 'ioNum', 'ioStg', 'ioSh', 'ioVis', 'ioMorph', 'ioDf', 'ioDfPre', 'ro'].forEach((k) => { if (this[k]) this[k].disconnect(); });
@@ -1817,21 +1616,9 @@ class Component extends DCLogic {
       ]
     }];
     const ST = this.sv, st = ST.st, Cf = ST.Cf, R = ST.R;
-    const recMode = ['opening-soon', 'open', 'closing-soon'].indexOf(st.r) >= 0;
-    const confMode = !recMode && st.c === 'tickets';
     ev.show = !!E.date;
     ev.empty = !ev.show;
     ev.message = this.state.calendarMessage || (this.state.calendar ? 'No upcoming events have been posted.' : 'Loading events…');
-    const fmt = (iso, o) => { try { return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York' }, o)).format(new Date(iso)); } catch (e) { return ''; } };
-    const keyIso = st.r === 'opening-soon' ? R.opensAt : R.closesAt;
-    const cardTitleTxt = recMode ? ({ 'opening-soon': 'Applications open ' + ST.opens, 'open': 'Applications are open', 'closing-soon': 'Closes in ' + ST.daysTxt })[st.r] : (confMode ? Cf.name : '');
-    const card = {
-      rec: recMode, conf: confMode, title: this.roll('cardTitle', cardTitleTxt),
-      rm: fmt(keyIso, { month: 'short' }), rd: fmt(keyIso, { day: 'numeric' }),
-      recLine: ({ 'opening-soon': 'Applications open ' + ST.opens + ' and close ' + ST.closes + '.', 'open': 'Apply by ' + ST.closes + '.', 'closing-soon': 'The deadline is ' + ST.closes + '.' })[st.r] || '',
-      sessions: R.infoSessions, hasSessions: st.r !== 'closing-soon', recCta: st.r === 'opening-soon' ? 'Get notified' : 'Apply now',
-      confLine: Cf.date + ' · ' + Cf.location, price: Cf.price
-    };
     const tko = {
       on: ['tickets', 'sold-out', 'live'].indexOf(st.c) >= 0, when: Cf.date, where: Cf.location,
       kicker: ({ 'tickets': 'Tickets on sale', 'sold-out': 'Sold out', 'live': 'Happening today' })[st.c] || '',
@@ -1860,7 +1647,7 @@ class Component extends DCLogic {
       return { q, isPh: ph, ph: ph ? 'true' : 'false', id: 'faq-a-' + i, d: i * 60, words: ws.map((t, j) => ({ t: t + ' ', d: Math.round(j * step) })), cls: 'fq' + (seen ? '' : ' stream') + (open ? ' open' : ''), exp: open ? 'true' : 'false', toggle: this.faqToggle[i] };
     });
     return {
-      ev, card, tko, join,
+      ev, tko, join,
       faq, hl: highlights[0], po: this.po, sv,
       w0: a === 0 ? 'on' : '', w1: a === 1 ? 'on' : '', w2: a === 2 ? 'on' : '',
       p0: a === 0 ? 'on' : '', p1: a === 1 ? 'on' : '', p2: a === 2 ? 'on' : '',

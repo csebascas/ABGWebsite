@@ -85,6 +85,9 @@ export default function CycleLayout({
     return pathname.startsWith(`${basePath}${href}`);
   };
 
+  if (pathname.endsWith('/applicants')) {
+    return <CycleContext.Provider value={{cycle, loading, refreshCycle:loadCycle}}>{children}</CycleContext.Provider>;
+  }
   return (
     <CycleContext.Provider value={{ cycle, loading, refreshCycle: loadCycle }}>
       <div className="space-y-6">

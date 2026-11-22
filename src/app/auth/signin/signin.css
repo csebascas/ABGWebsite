@@ -1,0 +1,46 @@
+@import url('/redesign/assets/signin-motion.css');
+.aibg-signin { position:relative; color:#eef1f5; background:linear-gradient(160deg,#102d50,#102446 60%,#09182c); font:400 18px/1.55 'Source Sans 3',system-ui,sans-serif; }
+.aibg-signin :is(a,p,button,summary) { font-family:inherit; }
+.aibg-signin :focus-visible { outline:2px solid white; outline-offset:4px; }
+.signin-back { position:absolute; z-index:2; right:5%; top:27px; color:#c5d0de; font-size:15px; text-decoration:underline; text-underline-offset:4px; }
+.signin-main { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); min-height:100svh; }
+.signin-photo { position:relative; overflow:hidden; }
+.signin-photo img { position:absolute; width:100%; height:100%; object-fit:cover; }
+.signin-photo::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent 55%,rgba(0,39,76,.55)); }
+.signin-account { position:relative; overflow:hidden; display:flex; align-items:center; padding:116px clamp(24px,6vw,96px) 64px; }
+.signin-content { position:relative; width:100%; max-width:440px; }
+.signin-logo { height:34px; width:auto; }
+.signin-account h1 { font:700 64px/.95 'Barlow Condensed','Arial Narrow',sans-serif; margin:40px 0 0; }
+.signin-account p { margin:14px 0 0; color:#d6dee8; font-size:18px; line-height:1.55; }
+.signin-account .signin-note { color:#bbb; font-size:15px; }
+.signin-google { margin-top:36px; display:inline-flex; align-items:center; justify-content:center; gap:14px; height:52px; padding:0 28px; border-radius:999px; border:1px solid #dadce0; background:white; color:#1f1f1f; font-size:16px; }
+.signin-google svg { width:20px; height:20px; }
+.signin-google:hover { background:#f1f5fb; }
+.signin-shapes .sh { position:absolute; fill:none; stroke:#fff; opacity:.09; pointer-events:none; }
+.signin-shapes .sh:nth-child(1) { right:-80px; top:11%; }
+.signin-shapes .sh:nth-child(2) { right:30%; top:17%; transform:rotate(-7deg); }
+.signin-shapes .sh:nth-child(3) { right:12%; top:56%; }
+.signin-shapes .sh:nth-child(4) { right:34%; top:71%; transform:rotate(6deg); }
+@media(max-width:900px) {
+ .signin-main { grid-template-columns:1fr; }
+ .signin-photo { height:34vh; min-height:220px; }
+ .signin-account { padding:40px 24px 86px; }
+ .signin-account h1 { font-size:48px; }
+ .signin-back { color:white; background:#102446; border-radius:24px; padding:5px 13px; top:16px; }
+}
+
+.signin-photo img { animation: signin-photo-settle 1200ms cubic-bezier(.77,0,.175,1) both; }
+.signin-shapes .p { stroke-dasharray: 1; animation: signin-draw 900ms cubic-bezier(.77,0,.175,1) both; }
+.signin-shapes .sh:nth-child(2) .p { animation-delay:120ms; }
+.signin-shapes .sh:nth-child(3) .p { animation-delay:240ms; }
+.signin-shapes .sh:nth-child(4) .p { animation-delay:360ms; }
+.signin-shapes .sh { translate:var(--pointer-x,0px) var(--pointer-y,0px); transition:translate 220ms ease-out; }
+.signin-google { transition:background-color 150ms ease,box-shadow 150ms ease; }
+.signin-google:hover { background:#f8faff; box-shadow:0 1px 3px #0004; }
+@keyframes signin-photo-settle { from { transform:scale(1.06); } to { transform:scale(1); } }
+@keyframes signin-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@media(max-width:767px) { .signin-shapes .sh:not(.k) { display:none; } }
+@media(prefers-reduced-motion:reduce) {
+ .signin-photo img,.signin-shapes .p { animation:none; }
+ .signin-shapes .sh { translate:none; transition:none; }
+}

@@ -1,5 +1,7 @@
+import { isUniversitySession } from '@/lib/local-personas';
 import { getDb } from '@/lib/mongodb';
 import { NextRequest, NextResponse } from 'next/server';
+import { authOptions } from '@/lib/auth';
 import { getServerSession } from 'next-auth/next';
 import { ObjectId } from 'mongodb';
 import { notifyFormSubmission } from '@/lib/slack';
@@ -131,8 +133,8 @@ export async function POST(
     const questions = flattenFormQuestions(form);
 
     // Check authentication requirement
+    const session = await getServerSession(authOptions);
     if (form.requireAuth) {
-      const session = await getServerSession();
       
       if (!session?.user?.email) {
         return NextResponse.json({ 
@@ -140,7 +142,7 @@ export async function POST(
         }, { status: 401 });
       }
 
-      if (!session.user.email.endsWith('@umich.edu')) {
+      if (!isUniversitySession(session)) {
         return NextResponse.json({ 
           error: 'This form requires a University of Michigan email address.' 
         }, { status: 403 });
@@ -244,6 +246,15 @@ export async function POST(
       }
     }
 
+    for (const question of questions.filter((q: { type: string; fileKind?: string }) => q.type === 'FILE' && q.fileKind === 'photo')) {
+      const file = responses.find((entry: { questionId: string }) => entry.questionId === question.id)?.value;
+      if (!file) continue;
+      const match = typeof file.fileData === 'string' && /^data:image\/(jpeg|png);base64,([A-Za-z0-9+/]+={0,2})$/.exec(file.fileData);
+      if (!match || Buffer.byteLength(match[2], 'base64') > 5 * 1024 * 1024) {
+        return NextResponse.json({ error: 'Choose a JPG or PNG up to 5 MB.' }, { status: 400 });
+      }
+    }
+
     // Create application with responses
     const applicationData = {
       formId: form.id,
@@ -329,7 +340,7 @@ export async function POST(
       form.notificationConfig?.email?.notifyOnSubmission ??
       (typeof form.notifyOnSubmission === 'boolean' ? form.notifyOnSubmission : true);
 
-    if (shouldNotify) {
+    if (shouldNotify && !session?.user?.isLocalPersona) {
       notifyFormSubmission({
         formTitle: form.title || form.name || slug,
         formSlug: slug,
@@ -360,6 +371,7 @@ export async function POST(
     console.log('   Full notificationConfig:', JSON.stringify(form.notificationConfig, null, 2));
 
     if (
+      !session?.user?.isLocalPersona &&
       form.notificationConfig?.email?.sendReceiptToSubmitter &&
       applicationData.applicantEmail
     ) {

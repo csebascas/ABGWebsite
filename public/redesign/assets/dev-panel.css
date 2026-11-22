@@ -1,0 +1,49 @@
+#aibg-dev-panel {
+  position: fixed;
+  z-index: 100000;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  font: 500 13px/1.4 var(--aibg-body);
+  color: #f7f8fb;
+  text-align: left;
+  letter-spacing: normal;
+}
+#aibg-dev-panel summary, #aibg-dev-panel form {
+  box-sizing: border-box;
+  background: #12243c;
+  color: #f7f8fb;
+  border: 1px solid #57718e;
+  box-shadow: 0 5px 22px #0a132b38;
+}
+#aibg-dev-panel summary {
+  display: block;
+  width: max-content;
+  margin-left: auto;
+  padding: 8px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  font: inherit;
+}
+#aibg-dev-panel summary::-webkit-details-marker { display: none; }
+#aibg-dev-panel form {
+  display: grid;
+  gap: 10px;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: min(275px, calc(100vw - 28px));
+  padding: 16px;
+  border-radius: 12px;
+}
+#aibg-dev-panel label { font-weight: 700; }
+#aibg-dev-panel p { margin: 0; color: #c8d5e4; font: inherit; }
+#aibg-dev-panel select, #aibg-dev-panel button {
+  display: block; width: 100%; padding: 8px 10px; box-sizing: border-box;
+  border: 1px solid #70849e; border-radius: 6px; font: inherit;
+}
+#aibg-dev-panel select { background: white; color: #12243c; }
+#aibg-dev-panel button { background: #f9c947; color: #152337; cursor: pointer; font-weight: 700; }
+#aibg-dev-panel button:disabled { opacity: .5; cursor: default; }
+#aibg-dev-panel a { color: #f5d57a; text-decoration: underline; }
+#aibg-dev-panel [hidden], #aibg-dev-panel output:empty { display: none; }
+#aibg-dev-panel output { color: #ffd2c9; }

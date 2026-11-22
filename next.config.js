@@ -76,8 +76,15 @@ const nextConfig = {
     ]
   },
   // Rewrite old audio recording URLs to the API route
+  async redirects() {
+    return [
+      { source: '/highlights', destination: '/events/stories', permanent: true },
+      { source: '/newsroom', destination: '/events/stories', permanent: true },
+      { source: '/newsroom/:slug', destination: '/events/stories/:slug', permanent: true },
+    ];
+  },
   async rewrites() {
-    const publicPages = ["/","/conference","/events","/general-membership","/highlights","/internships","/projects","/recruitment"]
+    const publicPages = ["/","/conference","/events","/general-membership","/internships","/projects","/recruitment"]
     return { beforeFiles: publicPages.map(source => ({ source, destination: '/redesign' + (source === '/' ? '' : source) + '/index.html' })), afterFiles: [
       {
         source: '/audioRecordings/:filename*',

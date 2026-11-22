@@ -152,9 +152,9 @@ export async function wouldRemoveLastAdmin(
 
 /**
  * Check if a user has access to the member dashboard.
- * Requires either PROJECT_TEAM_MEMBER or ADMIN role.
+ * The hub serves members and executives. Admin tools enforce their own access rules.
  */
 export function canAccessMemberDashboard(userRoles?: UserRole[] | string[] | null): boolean {
   if (!userRoles || !Array.isArray(userRoles)) return false;
-  return userRoles.includes('PROJECT_TEAM_MEMBER') || userRoles.includes('ADMIN');
+  return userRoles.some(role => role === 'GENERAL_MEMBER' || role === 'PROJECT_TEAM_MEMBER' || role === 'ADMIN' || EXEC_ROLES.includes(role as UserRole));
 }

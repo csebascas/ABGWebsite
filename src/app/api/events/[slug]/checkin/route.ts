@@ -1,3 +1,4 @@
+import { isUniversitySession } from '@/lib/local-personas';
 import { getDb } from '@/lib/mongodb';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
@@ -58,7 +59,7 @@ export async function POST(
     const { slug: eventSlug } = await params;
     const session = await getServerSession(authOptions);
     
-    if (!session?.user?.email || !session.user.email.endsWith('@umich.edu')) {
+    if (!session?.user?.email || !isUniversitySession(session)) {
       return NextResponse.json({ error: 'UMich authentication required' }, { status: 401 });
     }
 

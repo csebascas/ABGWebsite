@@ -24,7 +24,7 @@ export async function GET(
     }
 
     
-    const db = await getDb('abg-website');
+    const db = await getDb();
     const formsCollection = db.collection('Form');
     const usersCollection = db.collection('User');
     const draftsCollection = db.collection('FormDraft');
@@ -39,14 +39,13 @@ export async function GET(
     // Find the user
     const user = await usersCollection.findOne({ email: session.user.email });
 
-    if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
-    }
+    const userId = user?.id || session.user.email.toLowerCase();
+    const formId = form.id || form._id.toString();
 
     // Find existing draft
     const draft = await draftsCollection.findOne({
-      formId: form.id,
-      userId: user.id
+      formId,
+      userId
     });
 
     if (!draft) {
@@ -88,7 +87,7 @@ export async function POST(
     const { applicantName, applicantEmail, applicantPhone, responses } = data;
 
     
-    const db = await getDb('abg-website');
+    const db = await getDb();
     const formsCollection = db.collection('Form');
     const usersCollection = db.collection('User');
     const draftsCollection = db.collection('FormDraft');
@@ -103,14 +102,13 @@ export async function POST(
     // Find the user
     const user = await usersCollection.findOne({ email: session.user.email });
 
-    if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
-    }
+    const userId = user?.id || session.user.email.toLowerCase();
+    const formId = form.id || form._id.toString();
 
     // Upsert draft (create or update)
     const updateData = {
-      formId: form.id,
-      userId: user.id,
+      formId,
+      userId,
       applicantName,
       applicantEmail,
       applicantPhone,
@@ -119,7 +117,7 @@ export async function POST(
     };
 
     const draft = await draftsCollection.findOneAndUpdate(
-      { formId: form.id, userId: user.id },
+      { formId, userId },
       { $set: updateData, $setOnInsert: { createdAt: new Date() } },
       { upsert: true, returnDocument: 'after' }
     );
@@ -151,7 +149,7 @@ export async function DELETE(
     }
 
     
-    const db = await getDb('abg-website');
+    const db = await getDb();
     const formsCollection = db.collection('Form');
     const usersCollection = db.collection('User');
     const draftsCollection = db.collection('FormDraft');
@@ -166,14 +164,13 @@ export async function DELETE(
     // Find the user
     const user = await usersCollection.findOne({ email: session.user.email });
 
-    if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
-    }
+    const userId = user?.id || session.user.email.toLowerCase();
+    const formId = form.id || form._id.toString();
 
     // Delete draft if it exists
     await draftsCollection.deleteMany({
-      formId: form.id,
-      userId: user.id
+      formId,
+      userId
     });
 
     return NextResponse.json({ success: true });

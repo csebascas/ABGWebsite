@@ -1,0 +1,16 @@
+# Redesign board comparison
+
+The numbered exports contain 29 boards. This comparison covers the routes behind sign-in, the main workspace controls and the largest remaining differences. The original interactive exports are available at [/local/designs](http://localhost:3001/local/designs).
+
+| Board and route | Available in the app | Remaining difference |
+| --- | --- | --- |
+| Sign in and Welcome · `/auth/signin`, `/welcome` | U-M Google sign-in creates the account. With no explicit return link, existing members reach their hub, admins reach Admin, and users with an active-cycle application reach the portal. A new user can choose a project application, general membership or profile setup. | Member and General member use distinct local identities with the same existing permission role. |
+| Join · `/join` | The signed-in page identifies the account, shows the semester dues and gives the existing Venmo payment instructions. | Stripe checkout, alternative-payment submissions, automatic membership activation, receipts and an in-app committee selection workflow are absent. |
+| Profile · `/profile` | Basic profile editing, linked team-member fields and a live card preview. Existing saved fields stay editable. | The board adds photo uploads and saved crops, directory opt-in and board approval. The app currently accepts a photo URL for linked team members. |
+| Member hub, Team and Recruiting · `/member`, `/member/teams/[slug]`, `/member/recruiting`, `/portal/recruiting` | Role-specific navigation, project rosters, scheduling views and existing bookings. | Team task boards, weekly updates, cycle-scoped host assignments, conflicts, availability and notifications need more data and workflows. |
+| Presenter and Check-in scanner | Admin meeting attendance and conference check-in are existing tools. | The reference’s paired presenter/scanner flow and rotating all-hands codes do not have a verified end-to-end equivalent. |
+| Admin · `/admin` | The overview uses the three KPI tiles, eight work-queue rows and activity panel from the board. The local admin persona can switch the overview between clearly labeled sample and local data. Portfolio, applicants, cycle setup, calibration, dues and rollover have workspace views. | Live values for dues and the all-hands attendance denominator are unavailable. Treasury and rollover screens need persistent financial records and execution workflows. Some links still open older editing screens. |
+| Components · `2.html` | Shared workspace cards, chips, status dots and empty states. Admin views reuse a heading, KPI grid, keyboard-navigable view selector and table. | The export also specifies bulk editing, undo toasts and keyboard alternatives for dragging. Each needs an implemented workflow before it can be verified in use. |
+| Public, legal and utility boards · `3.html` | Policy pages share navigation and preserve the existing site copy. Stories, People and project case studies use existing public content. Form, check-in and error routes exist. | Unified stories, structured case-study bodies, individual people/project/event search in the 404 page, per-event photo rules, per-track deadlines, season scheduling and calendar change notifications still differ from the boards. |
+
+For the existing collection mappings, see [Rounds 16–18 and the local database](rounds-16-18-database.md).

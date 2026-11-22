@@ -1,3 +1,4 @@
+import { isUniversitySession } from '@/lib/local-personas';
 import { getDb } from '@/lib/mongodb';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
@@ -153,7 +154,7 @@ export async function POST(
       return NextResponse.json({ error: 'Email must match your authenticated account' }, { status: 403 });
     }
 
-    if (!attendeeEmail || !attendeeEmail.endsWith('@umich.edu')) {
+    if (!attendeeEmail || !isUniversitySession(session)) {
       return NextResponse.json({ error: 'Valid UMich email is required' }, { status: 400 });
     }
 
@@ -385,7 +386,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'You can only cancel your own registration' }, { status: 403 });
     }
 
-    if (!searchEmail || !searchEmail.endsWith('@umich.edu')) {
+    if (!searchEmail || !isUniversitySession(session)) {
       return NextResponse.json({ error: 'Valid UMich email is required' }, { status: 400 });
     }
 

@@ -1,5 +1,6 @@
 'use client';
 import { SessionProvider } from 'next-auth/react';
+import PublicCursor from './PublicCursor';
 import { Toaster } from 'react-hot-toast';
 
 // Global Client Providers
@@ -14,6 +15,7 @@ export default function Providers({
       refetchOnWindowFocus={false}
       refetchWhenOffline={false}
     >
+      <PublicCursor />
       {children}
       <Toaster
         position="bottom-right"

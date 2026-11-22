@@ -1,116 +1,58 @@
 'use client';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import AdminSidebar from '@/components/admin/AdminSidebar';
+import AdminSidebar, { adminGroups, currentAdminDestination } from '@/components/admin/AdminSidebar';
+import {AdminCycleContext} from '@/components/admin/board/Board';
 import AdminHeader from '@/components/admin/AdminHeader';
+import type { RecruitmentCycle } from '@/types/recruitment';
 import './admin.css';
+import './workspace.css';
+import './board-views.css';
+import './nested-views.css';
 
-// Mobile restriction component
-function MobileRestriction() {
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-[#00274c] to-[#5e6472] flex items-center justify-center p-4">
-      <div className="max-w-md mx-auto text-center">
-        <div className="bg-white/10 backdrop-blur-sm rounded-lg p-8 border border-white/20">
-          <div className="text-6xl mb-6">🖥️</div>
-          <h1 className="text-2xl font-bold text-white mb-4">
-            Desktop Required
-          </h1>
-          <p className="text-white/80 mb-6 leading-relaxed">
-            The admin dashboard is optimized for desktop use and requires a larger screen to function properly.
-          </p>
-          <p className="text-white/60 text-sm mb-6">
-            Please access the admin panel from a tablet or desktop device with a screen width of at least 768px.
-          </p>
-          <div className="space-y-3">
-            <button
-              onClick={() => window.location.href = '/'}
-              className="w-full bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 rounded-lg px-6 py-3 text-white font-medium transition-all duration-300"
-            >
-              Return to Home
-            </button>
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full text-white/70 hover:text-white text-sm underline"
-            >
-              Refresh Page
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
+  const pathname = usePathname() || '/admin';
   const router = useRouter();
-  const [isMobile, setIsMobile] = useState(false);
-  const [isClient, setIsClient] = useState(false);
-
-
-
-  // Mobile detection
+  const [light, setLight] = useState(false);
+  const [cycleError,setCycleError] = useState<string>();
+  const [cycles, setCycles] = useState<RecruitmentCycle[]>([]);
+  const [selectedCycle, setSelectedCycle] = useState('');
+  const admin = session?.user?.roles?.includes('ADMIN') === true;
   useEffect(() => {
-    setIsClient(true);
-    
-    const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 768); // Less than md breakpoint
-    };
-
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
-
-    return () => {
-      window.removeEventListener('resize', checkScreenSize);
-    };
-  }, []);
-
+    if (status === 'unauthenticated') router.replace('/auth/signin?callbackUrl=' + encodeURIComponent(pathname));
+    if (status === 'authenticated' && !admin) router.replace('/auth/unauthorized');
+  }, [status, admin, router, pathname]);
+  useEffect(() => { setLight(localStorage.getItem('aibgAdminTheme') === 'light'); }, []);
   useEffect(() => {
-    if (status === 'loading') return; // Still loading
-
-    if (!session) {
-      router.push('/auth/signin');
-      return;
-    }
-
-    // Check if user has admin role
-    if (!session.user?.roles?.includes('ADMIN')) {
-      router.push('/auth/unauthorized');
-      return;
-    }
-  }, [session, status, router]);
-
-  if (status === 'loading') {
-    return (
-      <div className="min-h-screen bg-[#00274c] flex items-center justify-center">
-        <div className="text-white text-xl">Loading...</div>
-      </div>
-    );
-  }
-
-  if (!session || !session.user?.roles?.includes('ADMIN')) {
-    return null;
-  }
-
-  // Show mobile restriction if on mobile device
-  if (isClient && isMobile) {
-    return <MobileRestriction />;
-  }
-
-  return (
-    <div className="admin-page h-screen bg-gray-50 flex overflow-hidden">
-      <AdminSidebar />
-      <div className="flex-1 flex flex-col min-w-0">
-        <AdminHeader />
-        <main className="flex-1 p-3 md:p-6 overflow-y-auto">
-          {children}
-        </main>
-      </div>
+    if (!admin) return;
+    const controller = new AbortController();
+    fetch('/api/admin/recruitment/cycles', { signal: controller.signal })
+      .then(r => { if (!r.ok) throw new Error('Unable to load cycles.'); return r.json(); }).then(rows => { if (Array.isArray(rows)) setCycles(rows); })
+      .catch(() => { if (!controller.signal.aborted) setCycleError('Unable to load cycles.'); });
+    return () => controller.abort();
+  }, [admin]);
+  if (!admin) return <div className="admin-loading" role="status">{status === 'loading' ? 'Loading workspace…' : 'Checking access…'}</div>;
+  const routeCycle = pathname.split('/')[3];
+  const cycleId = cycles.find(c => c._id === routeCycle)?._id || selectedCycle || cycles.find(c => c.isActive)?._id || cycles[0]?._id || '';
+  const groups = adminGroups(cycleId);
+  const current = currentAdminDestination(groups, pathname);
+  const cycleSelector = cycles.length > 0 ? <select className="cyc" aria-label="Recruitment cycle" value={cycleId} onChange={e => {
+    setSelectedCycle(e.target.value);
+    if (pathname.startsWith('/admin/recruitment-portal/') && routeCycle) router.push(pathname.replace('/' + routeCycle, '/' + encodeURIComponent(e.target.value)));
+  }}>{cycles.map(c => <option value={c._id} key={c._id}>{c.name}</option>)}</select> : null;
+  const customView = ['/admin', '/admin/portfolio', '/admin/calibration', '/admin/rollover', '/admin/treasury/dues', '/admin/treasury/reimbursements', '/admin/recruitment/setup', '/admin/member-levels', '/admin/seasonal-theme', '/admin/hero', '/admin/site-status', '/admin/meetings', '/admin/meetings/presenter', '/admin/meetings/attendance'].includes(pathname) || /^\/admin\/recruitment-portal\/[^/]+\/applicants$/.test(pathname);
+  return <AdminCycleContext.Provider value={{cycles,cycleId,select:setSelectedCycle,error:cycleError}}><div className={'adm' + (light ? ' light' : '')}>
+    <AdminSidebar key={current?.group || 'overview'} groups={groups} pathname={pathname} cycleSelector={cycleSelector} />
+    <div className="am">
+      <div className="mbar2"><select aria-label="Admin section" value={current?.href || ''} onChange={e => router.push(e.target.value)}>
+        {groups.map(group => <optgroup key={group.name} label={group.name || 'Admin'}>{group.items.map(item =>
+          <option key={item.name} value={item.href || item.name} disabled={!item.href}>{item.name}{item.href ? '' : ' · unavailable'}</option>)}</optgroup>)}
+      </select>{current?.group === 'Recruitment' && cycleSelector}</div>
+      <AdminHeader groups={groups} pathname={pathname} name={session?.user?.name || 'Admin'} email={session?.user?.email || ''} light={light}
+        toggleTheme={() => { localStorage.setItem('aibgAdminTheme', light ? 'dark' : 'light'); setLight(!light); }} />
+      <main className={customView ? 'av2 workspace-view' : 'av2 admin-page existing-view'} key={pathname}>{children}</main>
     </div>
-  );
-} 
+  </div></AdminCycleContext.Provider>;
+}

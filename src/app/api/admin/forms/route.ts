@@ -129,6 +129,7 @@ function normalizeFormStructure(
             options: sanitizeOptions(question?.options),
             minLength: question?.minLength ?? null,
             maxLength: question?.maxLength ?? null,
+            fileKind: question?.fileKind === 'photo' ? 'photo' : undefined,
             pattern: question?.pattern || '',
             matrixRows: question?.matrixRows || '',
             matrixCols: question?.matrixCols || question?.matrixColumns || '',

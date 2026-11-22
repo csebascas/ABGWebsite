@@ -1,0 +1,11 @@
+.event-checkin { min-height:100vh; padding:8rem 1.25rem 5rem; background:linear-gradient(160deg,#00274c,#03101f); color:#eef1f5; }
+.event-checkin > div { max-width:520px; margin:auto; }
+.event-checkin h1,.event-checkin h2 { font-family:var(--aibg-display); line-height:1.05; }
+.event-checkin h1 { margin:1.5rem 0; font-size:clamp(44px,5vw,56px); }
+.event-checkin h2 { font-size:36px; }
+.event-checkin-card { background:#0b2e55; border-radius:16px; padding:28px; }
+.event-checkin p,.event-checkin label { display:block; margin:1rem 0; }
+.event-checkin button,.event-checkin .action { display:block; width:100%; border-radius:100px; background:#fff; color:#00274c; text-align:center; padding:1rem; font-weight:700; margin:1rem 0; }
+.event-checkin button:disabled { opacity:.6; }
+.event-checkin img,.event-checkin video { max-height:48vh; width:100%; object-fit:contain; margin-top:1rem; border-radius:16px; background:#03101f; }
+.event-checkin input { display:block; margin-top:.5rem; }

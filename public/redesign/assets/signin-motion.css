@@ -1,0 +1,18 @@
+.signin-wait {
+  position:fixed; inset:0; z-index:2147483647; display:grid; place-items:center;
+  background:#00274c; color:#d6dee8; text-align:center;
+}
+.signin-wait > div {
+  display:flex; flex-direction:column; align-items:center; gap:22px;
+  animation:aibg-signin-reveal 300ms ease both;
+}
+.signin-wait img { display:block; height:30px; width:auto; }
+.signin-wait p { margin:0; color:#d6dee8; font:400 17px/1.55 'Source Sans 3',system-ui,sans-serif; }
+.signin-dots i { font-style:normal; animation:aibg-signin-dot 1200ms ease-in-out infinite; }
+.signin-dots i:nth-child(2) { animation-delay:200ms; }
+.signin-dots i:nth-child(3) { animation-delay:400ms; }
+@keyframes aibg-signin-reveal { from { opacity:0; } to { opacity:1; } }
+@keyframes aibg-signin-dot { 0%,60%,100% { opacity:.2; } 30% { opacity:1; } }
+@media(prefers-reduced-motion:reduce) {
+  .signin-wait > div,.signin-dots i { animation:none; }
+}

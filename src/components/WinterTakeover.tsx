@@ -1012,7 +1012,7 @@ export default function WinterTakeover() {
                     3px 3px 0 rgba(0,255,255,0.8),
                     -3px -3px 0 rgba(255,0,255,0.8)
                   `,
-                  fontFamily: 'Impact, sans-serif',
+                  fontFamily: 'var(--aibg-display)',
                 }}
               >
                 A QUICK LOOK BACK

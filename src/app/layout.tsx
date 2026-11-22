@@ -1,35 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Roboto, Oswald } from 'next/font/google';
 import Script from 'next/script';
 import Navbar from "../components/Navbar";
 import Providers from "@/components/Providers";
 
 // Import production logging configuration
 import "@/lib/production-logging";
-
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: '700', // This loads Roboto Bold
-  variable: '--font-roboto',
-});
-
-const oswald = Oswald({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-oswald',
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "AI Business Group | University of Michigan",
@@ -45,7 +21,8 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning className={`${roboto.variable} ${oswald.variable} ${geistSans.variable} ${geistMono.variable} font-sans bg-[#00274c] text-white `}>
+      <head><link rel="stylesheet" href="/redesign/assets/typography.css" /></head>
+      <body suppressHydrationWarning className="bg-[#00274c] text-white">
         {/* Google Analytics */}
         {GA_MEASUREMENT_ID && (
           <>
@@ -67,6 +44,9 @@ export default function RootLayout({
           </>
         )}
 
+        {process.env.NODE_ENV === 'development' && process.env.AIBG_LOCAL_PERSONAS === '1' && (
+          <Script src="/redesign/assets/dev-panel.js" strategy="afterInteractive" />
+        )}
         <Providers>
           <Navbar />
           {children}

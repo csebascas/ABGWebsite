@@ -72,10 +72,10 @@ export async function GET(request: NextRequest) {
       isAfterClose: now > new Date(cycle.portalCloseAt),
     });
     
-    // TODO: Re-enable date checks after testing
-    const BYPASS_DATE_CHECK = process.env.NODE_ENV === 'development';
+    const previewCycle = process.env.NODE_ENV === 'development' && session.user.isLocalPersona &&
+      'previewKey' in cycle && cycle.previewKey === 'cycle';
     
-    if (!BYPASS_DATE_CHECK && now < new Date(cycle.portalOpenAt)) {
+    if (!previewCycle && now < new Date(cycle.portalOpenAt)) {
       return corsResponse(
         NextResponse.json({ 
           error: 'Portal not yet open',
@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    if (!BYPASS_DATE_CHECK && now > new Date(cycle.portalCloseAt)) {
+    if (!previewCycle && now > new Date(cycle.portalCloseAt)) {
       return corsResponse(
         NextResponse.json({ 
           error: 'Portal is closed',

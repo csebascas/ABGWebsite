@@ -8,7 +8,7 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  return NextResponse.json(recruitmentContentStore.getMemberLevels());
+  return NextResponse.json(await recruitmentContentStore.getMemberLevels());
 }
 
 export async function PUT(request: NextRequest) {
@@ -19,7 +19,7 @@ export async function PUT(request: NextRequest) {
 
   try {
     const data = await request.json();
-    const updated = recruitmentContentStore.updateMemberLevels(data);
+    const updated = await recruitmentContentStore.updateMemberLevels(data);
     return NextResponse.json(updated);
   } catch (error) {
     console.error('Error updating member levels content:', error);

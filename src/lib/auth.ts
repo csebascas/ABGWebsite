@@ -1,17 +1,25 @@
 import { NextAuthOptions } from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import { MongoClient } from 'mongodb';
+import { signInLocalPersona } from './local-persona-fixtures';
 import { isAdminEmail } from './admin';
-import { getDb, getClient } from './mongodb';
-import { UserRole } from '@/types/next-auth';
+import { getDb } from './mongodb';
+import { localPersonas } from './local-personas';
 
-// Dev Fast-Login is strictly restricted to local development environments
-// It can NEVER be enabled in production or under the production domain
-const isDevAuthEnabled =
+function loopbackUrl(value: string | undefined, protocols: string[]) {
+  try {
+    const url = new URL(value || '');
+    return protocols.includes(url.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export const isDevAuthEnabled =
   process.env.NODE_ENV === 'development' &&
-  process.env.NODE_ENV !== 'production' &&
-  !process.env.NEXTAUTH_URL?.includes('abgumich.org');
+  process.env.AIBG_LOCAL_PERSONAS === '1' &&
+  loopbackUrl(process.env.NEXTAUTH_URL, ['http:', 'https:']) &&
+  loopbackUrl(process.env.MONGODB_URI || process.env.DATABASE_URL, ['mongodb:']);
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
@@ -42,33 +50,18 @@ export const authOptions: NextAuthOptions = {
             credentials: {
               role: { label: 'Role', type: 'text' },
             },
-            async authorize(credentials) {
-              // Fail-closed defense: Strictly reject if executed in production or under production domain
-              if (
-                process.env.NODE_ENV !== 'development' ||
-                process.env.NODE_ENV === 'production' ||
-                process.env.NEXTAUTH_URL?.includes('abgumich.org')
-              ) {
-                console.error('[SECURITY ALERT] dev-login provider attempted outside development mode');
-                return null;
-              }
+            async authorize(credentials, request) {
+              const host = request.headers?.host;
+              const forwarded = request.headers?.['x-forwarded-host'];
+              const origin = request.headers?.origin;
+              const hostPattern = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]+)?$/i;
+              if (!isDevAuthEnabled || typeof host !== 'string' || !hostPattern.test(host) ||
+                  (forwarded && (typeof forwarded !== 'string' || !hostPattern.test(forwarded))) ||
+                  (origin && !loopbackUrl(origin, ['http:', 'https:']))) return null;
 
-              const role = (credentials?.role as UserRole) || 'PROJECT_TEAM_MEMBER';
-              const roleDisplay =
-                role === 'ADMIN'
-                  ? 'Admin'
-                  : role === 'PROJECT_TEAM_MEMBER'
-                  ? 'Project Team Member'
-                  : role === 'GENERAL_MEMBER'
-                  ? 'General Member'
-                  : 'User';
-
-              return {
-                id: `dev-${role.toLowerCase().replace(/_/g, '-')}-id`,
-                name: `Dev ${roleDisplay}`,
-                email: `dev-${role.toLowerCase().replace(/_/g, '-')}@umich.edu`,
-                roles: [role],
-              };
+              const persona = localPersonas.find(item => item.key === credentials?.role);
+              if (!persona) return null;
+              return signInLocalPersona(persona);
             },
           }),
         ]
@@ -78,11 +71,7 @@ export const authOptions: NextAuthOptions = {
     async signIn({ user, account, profile }) {
       // Dev Fast-Login bypass for local committee development
       if (account?.provider === 'dev-login') {
-        if (
-          process.env.NODE_ENV !== 'development' ||
-          process.env.NODE_ENV === 'production' ||
-          process.env.NEXTAUTH_URL?.includes('abgumich.org')
-        ) {
+        if (!isDevAuthEnabled) {
           console.error('[SECURITY ALERT] dev-login attempted outside development mode');
           return false;
         }
@@ -314,7 +303,8 @@ export const authOptions: NextAuthOptions = {
         // Add user ID and roles to session from token
         session.user.id = token.sub || (token.id as string) || '';
         session.user.roles = token.roles || ['USER'];
-        if (token.isDevUser) {
+        if (token.isDevUser && isDevAuthEnabled) {
+          session.user.isLocalPersona = true;
           session.user.name = token.name || session.user.name;
           session.user.email = token.email || session.user.email;
         }
@@ -331,15 +321,11 @@ export const authOptions: NextAuthOptions = {
 
       // Preserve Dev Fast-Login state without database override
       if (account?.provider === 'dev-login' || token.isDevUser) {
-        if (
-          process.env.NODE_ENV !== 'development' ||
-          process.env.NODE_ENV === 'production' ||
-          process.env.NEXTAUTH_URL?.includes('abgumich.org')
-        ) {
-          return {}; // Fail closed if somehow in production
+        if (!isDevAuthEnabled) {
+          throw new Error('Local test session is disabled');
         }
         if (user) {
-          token.roles = (user as any).roles || ['PROJECT_TEAM_MEMBER'];
+          token.roles = user.roles;
           token.isDevUser = true;
           token.name = user.name || 'Dev User';
           token.email = user.email || 'dev@umich.edu';
@@ -383,22 +369,12 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
     async redirect({ url, baseUrl }) {
-      console.log('Auth redirect called with:', { url, baseUrl });
-      
-      // Handle same-origin URLs
-      if (url.startsWith(baseUrl)) {
-        console.log('Redirecting to:', url);
-        return url;
+      try {
+        const target = new URL(url, baseUrl);
+        if (target.origin === new URL(baseUrl).origin) return target.href;
+      } catch {
+        // Redirect malformed callback URLs to the site home.
       }
-      
-      // Handle relative URLs (like /recruitment#recruitment-timeline)
-      if (url.startsWith('/')) {
-        const fullUrl = baseUrl + url;
-        console.log('Redirecting to relative URL:', fullUrl);
-        return fullUrl;
-      }
-      
-      console.log('Defaulting to baseUrl:', baseUrl);
       return baseUrl;
     },
   },

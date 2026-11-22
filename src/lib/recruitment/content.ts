@@ -1,4 +1,12 @@
+import { getDb } from '@/lib/mongodb';
+
 export type MemberLevelsContent = {
+  visitorTitle: string;
+  visitorBullets: string[];
+  managerTitle: string;
+  managerBullets: string[];
+  boardTitle: string;
+  boardBullets: string[];
   heroTitle: string;
   generalTitle: string;
   generalBullets: string[];
@@ -17,8 +25,14 @@ export type RecruitmentTimelineContent = {
   lastUpdated: string;
 };
 
-let memberLevelsContent: MemberLevelsContent = {
-  heroTitle: 'RECRUITMENT – MEMBER LEVELS',
+const memberLevelsContent: MemberLevelsContent = {
+  visitorTitle: 'Visitor',
+  visitorBullets: ['Explore public events, the conference and the newsletter.'],
+  managerTitle: 'Project manager',
+  managerBullets: ['Lead a client project and its team, from kickoff to handoff.'],
+  boardTitle: 'Executive board',
+  boardBullets: ['Oversee recruitment, finance, partnerships and the conference.'],
+  heroTitle: 'Member levels',
   generalTitle: 'General Member:',
   generalBullets: [
     'Attend general meetings, open speaker events, and social events.',
@@ -60,14 +74,26 @@ let recruitmentTimelineContent: RecruitmentTimelineContent = {
 };
 
 export const recruitmentContentStore = {
-  getMemberLevels: () => memberLevelsContent,
-  updateMemberLevels: (data: Partial<MemberLevelsContent>) => {
-    memberLevelsContent = {
-      ...memberLevelsContent,
-      ...data,
-      lastUpdated: new Date().toISOString(),
-    };
-    return memberLevelsContent;
+  async getMemberLevels(): Promise<MemberLevelsContent> {
+    const db = await getDb();
+    const saved = await db.collection<{ _id: string; content: MemberLevelsContent }>('SiteSettings')
+      .findOne({ _id: 'member-levels' });
+    return { ...memberLevelsContent, ...saved?.content };
+  },
+  async updateMemberLevels(data: Partial<MemberLevelsContent>) {
+    const fields: Record<string, string | string[]> = {};
+    for (const key of ['heroTitle', 'generalTitle', 'projectTitle', 'visitorTitle', 'managerTitle', 'boardTitle'] as const) {
+      if (typeof data[key] === 'string') fields['content.' + key] = data[key];
+    }
+    for (const key of ['generalBullets', 'projectBullets', 'footerLines', 'visitorBullets', 'managerBullets', 'boardBullets'] as const) {
+      const lines = data[key];
+      if (Array.isArray(lines) && lines.every(line => typeof line === 'string')) fields['content.' + key] = lines;
+    }
+    const db = await getDb();
+    await db.collection<{ _id: string; content: MemberLevelsContent }>('SiteSettings').updateOne(
+      { _id: 'member-levels' }, { $set: { ...fields, 'content.lastUpdated': new Date().toISOString() } }, { upsert: true }
+    );
+    return this.getMemberLevels();
   },
   getTimeline: () => recruitmentTimelineContent,
   updateTimeline: (data: Partial<RecruitmentTimelineContent>) => {

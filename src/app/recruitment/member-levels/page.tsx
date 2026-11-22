@@ -1,56 +1,28 @@
-'use client';
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import { recruitmentContentStore } from '@/lib/recruitment/content';
+import './levels.css';
 
-export default function MemberLevelsPage() {
-  const [content, setContent] = useState<any>(null);
+export const dynamic = 'force-dynamic';
 
-  useEffect(() => {
-    fetch('/api/recruitment/member-levels')
-      .then((r) => r.json())
-      .then(setContent)
-      .catch(() => setContent(null));
-  }, []);
-
-  const generalBullets: string[] = content?.generalBullets || [];
-  const projectBullets: string[] = content?.projectBullets || [];
-  const footerLines: string[] = content?.footerLines || [];
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1a2c45] via-[#00274c] to-[#0d1d35] py-16 sm:py-20 px-4 sm:px-6 lg:px-12">
-      <div className="max-w-6xl mx-auto">
-        <header className="text-center mb-10">
-          <h1 className="heading-primary text-4xl sm:text-5xl" style={{ color: 'white' }}>
-            {content?.heroTitle || 'RECRUITMENT – MEMBER LEVELS'}
-          </h1>
-        </header>
-
-        <div className="grid md:grid-cols-2 gap-8 mb-10">
-          <div className="glass-card p-6">
-            <h2 className="font-semibold mb-4" style={{ color: 'white' }}>{content?.generalTitle || 'General Member:'}</h2>
-            <ul className="space-y-3 list-disc pl-5">
-              {generalBullets.map((b, i) => (
-                <li key={i} style={{ color: '#BBBBBB' }}>{b}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="glass-card p-6">
-            <h2 className="font-semibold mb-4" style={{ color: 'white' }}>{content?.projectTitle || 'Project Team Member:'}</h2>
-            <ul className="space-y-3 list-disc pl-5">
-              {projectBullets.map((b, i) => (
-                <li key={i} style={{ color: '#BBBBBB' }}>{b}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="glass-card p-6">
-          {footerLines.map((line, i) => (
-            <p key={i} className="mb-3" style={{ color: '#BBBBBB' }}>{line}</p>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+export default async function MemberLevelsPage() {
+  const content = await recruitmentContentStore.getMemberLevels();
+  const levels = [
+    { title: content.visitorTitle, details: content.visitorBullets },
+    { title: content.generalTitle, details: content.generalBullets, link: '/general-membership', action: 'Become a member' },
+    { title: content.projectTitle, details: content.projectBullets, link: '/recruitment', action: 'Apply to AIBG' },
+    { title: content.managerTitle, details: content.managerBullets },
+    { title: content.boardTitle, details: content.boardBullets },
+  ];
+  return <main className="member-levels">
+    <Link href="/recruitment">Recruitment</Link> / Member levels
+    <h1>{content.heroTitle}</h1>
+    <p>Five ways to be part of AIBG.</p>
+    <ol>{levels.map((level, index) => <li key={index} style={{ '--i': index } as CSSProperties}>
+      <small>Level {index + 1}</small><h2>{level.title.replace(/:$/, '')}</h2>
+      <ul>{level.details.filter(Boolean).map((line, i) => <li key={i}>{line}</li>)}</ul>
+      {level.link && <Link href={level.link}>{level.action} →</Link>}
+    </li>)}</ol>
+    {content.footerLines.map((line, i) => <p key={i}>{line}</p>)}
+  </main>;
 }
-
-

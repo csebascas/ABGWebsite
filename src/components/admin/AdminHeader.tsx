@@ -1,81 +1,74 @@
 'use client';
-import { useSession, signOut } from 'next-auth/react';
-import { ChevronDownIcon } from '@heroicons/react/24/outline';
-import { useState } from 'react';
 
-export default function AdminHeader() {
-  const { data: session } = useSession();
-  const [showDropdown, setShowDropdown] = useState(false);
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { signOut } from 'next-auth/react';
+import { currentAdminDestination, type AdminGroup } from './AdminSidebar';
 
-  return (
-    <header className="bg-white border-b border-gray-200 px-3 md:px-6 py-3 md:py-4 flex-shrink-0">
-      <div className="flex items-center justify-between">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-lg md:text-2xl font-semibold text-gray-900 truncate">
-            Admin Dashboard
-          </h1>
-          <p className="text-xs md:text-sm text-gray-500 mt-1 hidden sm:block">
-            Manage your ABG website content
-          </p>
+export default function AdminHeader({ groups, pathname, name, email, light, toggleTheme }: {
+  groups: AdminGroup[]; pathname: string; name: string; email: string; light: boolean; toggleTheme: () => void;
+}) {
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const account = useRef<HTMLDetailsElement>(null);
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState(0);
+  const current = currentAdminDestination(groups, pathname);
+  const results = groups.flatMap(group => group.items.filter(i => i.href).map(i => ({ ...i, group: group.name })))
+    .filter(item => (item.group + ' ' + item.name).toLowerCase().includes(query.trim().toLowerCase()));
+  function openSearch() {
+    setQuery(''); setSelected(0);
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }
+  function navigate(href?: string) {
+    if (!href) return;
+    dialog.current?.close();
+    if (href.startsWith('/')) router.push(href); else window.location.assign(href);
+  }
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+      if (e.key === 'Escape' && account.current) account.current.open = false;
+    }
+    function outside(e: PointerEvent) {
+      if (account.current && !account.current.contains(e.target as Node)) account.current.open = false;
+    }
+    window.addEventListener('keydown', onKey); window.addEventListener('pointerdown', outside);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', outside); };
+  }, []);
+  useEffect(() => { dialog.current?.close(); if (account.current) account.current.open = false; }, [pathname]);
+  useEffect(() => { dialog.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); }, [selected]);
+  return <header className="at">
+    <p className="crumb">{current?.group && current.group + ' / '}<b>{current?.name || 'Admin'}</b></p>
+    <div className="at-r">
+      <button type="button" className="kbtn" onClick={openSearch} aria-keyshortcuts="Meta+K Control+K" aria-label="Search admin">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" fill="none" strokeWidth="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" strokeWidth="1.5"/></svg>
+        <span>Search</span><kbd>⌘K</kbd>
+      </button>
+      <details className="uw" ref={account}><summary className="uavb" aria-label={'Account: ' + name}>{name.split(/\s+/).slice(0,2).map(s => s[0]).join('')}</summary>
+        <div className="uavm"><p className="uavm-n">{name}<span>{email}</span></p>
+          <button type="button" onClick={toggleTheme}>Use {light ? 'dark' : 'light'} theme</button>
+          <a href="/member">Member hub</a><a href="/profile">Profile</a><a href="/">View website</a>
+          <button type="button" onClick={() => signOut()}>Sign out</button>
         </div>
-
-        <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
-          {/* User Menu */}
-          <div className="relative">
-            <button
-              onClick={() => setShowDropdown(!showDropdown)}
-              className="flex items-center gap-2 md:gap-3 p-1 md:p-2 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <div className="text-right hidden md:block">
-                <p className="text-sm font-medium text-gray-900 truncate max-w-32">
-                  {session?.user?.name}
-                </p>
-                <p className="text-xs text-gray-500 truncate max-w-32">
-                  {session?.user?.email}
-                </p>
-              </div>
-              <div className="w-7 h-7 md:w-8 md:h-8 bg-[#00274c] rounded-full flex items-center justify-center flex-shrink-0 admin-white-text">
-                <span className="text-white text-xs md:text-sm font-medium">
-                  {session?.user?.name?.charAt(0)}
-                </span>
-              </div>
-              <ChevronDownIcon className="w-3 h-3 md:w-4 md:h-4 text-gray-400 hidden sm:block" />
-            </button>
-
-            {showDropdown && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
-                <div className="px-4 py-2 border-b border-gray-100 md:hidden">
-                  <p className="text-sm font-medium text-gray-900 truncate">
-                    {session?.user?.name}
-                  </p>
-                  <p className="text-xs text-gray-500 truncate">
-                    {session?.user?.email}
-                  </p>
-                </div>
-                <a
-                  href="/"
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                >
-                  View Website
-                </a>
-                <a
-                  href="/admin/profile"
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                >
-                  Profile Settings
-                </a>
-                <hr className="my-2" />
-                <button
-                  onClick={() => signOut()}
-                  className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-50"
-                >
-                  Sign Out
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </header>
-  );
-} 
+      </details>
+    </div>
+    <dialog className="kp" ref={dialog} aria-label="Search admin" onClick={e => {
+      if (e.target !== dialog.current) return;
+      const box = dialog.current.getBoundingClientRect();
+      if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.current.close();
+    }}>
+      <input autoFocus className="kp-i" role="combobox" aria-label="Search admin sections" aria-controls="admin-matches" aria-expanded="true" aria-activedescendant={results.length ? 'admin-match-' + selected : undefined}
+        placeholder="Search admin…" value={query} onChange={e => { setQuery(e.target.value); setSelected(0); }}
+        onKeyDown={e => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault(); setSelected(i => Math.max(0, Math.min(results.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))));
+          } else if (e.key === 'Enter') { e.preventDefault(); navigate(results[selected]?.href); }
+        }} />
+      <ul className="kp-l" id="admin-matches" role="listbox" aria-label="Matching sections">{results.map((item,i) =>
+        <li id={'admin-match-' + i} key={item.group + item.name} role="option" aria-selected={i === selected} onMouseEnter={() => setSelected(i)} onClick={() => navigate(item.href)}>{item.name}<small>{item.group}</small></li>
+      )}</ul>{!results.length && <p className="kp-e">No matching sections.</p>}
+      <p className="kp-f">↑ ↓ move · Enter open · Esc close</p>
+    </dialog>
+  </header>;
+}

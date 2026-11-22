@@ -12,11 +12,16 @@ window.aibgRecruitment = {
       const response = await fetch('/api/events', { cache: 'no-store' });
       if (!response.ok) throw new Error();
       const records = await response.json();
-      const rows = records.filter(e => Date.parse(e.eventDate || e.date) >= Date.now())
-        .sort((a,b) => Date.parse(a.eventDate || a.date) - Date.parse(b.eventDate || b.date))
-        .map(e => calendarRow(e.title, e.eventDate || e.date, e.venue, e.location,
-          '/events/' + encodeURIComponent(e.slug || e.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))));
-      page.setState({ calendar: rows, calendarMessage: rows.length ? '' : 'No upcoming events have been posted.' });
+      const all = records.filter(e => Number.isFinite(Date.parse(e.eventDate || e.date)) || typeof e.eventDate === 'number')
+        .map(e => {
+          const start = new Date(e.eventDate || e.date);
+          const end = new Date(e.endDate);
+          const row = calendarRow(e.title, start.toISOString(), e.venue, e.location,
+            '/events/' + encodeURIComponent(e.slug || e.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')));
+          return { ...row, end: end > start ? end.toISOString() : new Date(+start + 7200000).toISOString() };
+        }).sort((a,b) => Date.parse(a.date) - Date.parse(b.date));
+      const rows = all.filter(e => Date.parse(e.date) >= Date.now());
+      page.setState({ allEvents: all, calendar: rows, calendarMessage: rows.length ? '' : 'No upcoming events have been posted.' });
     } catch {
       page.setState({ calendarMessage: 'Upcoming events could not be loaded.' });
     }

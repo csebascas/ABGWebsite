@@ -1,3 +1,4 @@
+import { isUniversitySession } from '@/lib/local-personas';
 import { getDb } from '@/lib/mongodb';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
@@ -30,7 +31,7 @@ type InterviewSlot = {
 // GET /api/interviews/slots - Public endpoint with auth
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session || !session.user?.email || !session.user.email.endsWith('@umich.edu')) {
+  if (!session || !session.user?.email || !isUniversitySession(session)) {
     return NextResponse.json({ error: 'UMich login required' }, { status: 401 });
   }
 

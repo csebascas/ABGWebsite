@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { InstagramIcon, XIcon, LinkedInIcon } from "./SocialIcons";
-import { isAdmin } from "@/lib/roles";
+import { canAccessMemberDashboard, isAdmin } from "@/lib/roles";
 
 // Set to true to re-enable university affiliation logos in the navbar
 const SHOW_AFFILIATIONS = true;
@@ -70,6 +70,9 @@ export default function Navbar() {
 
   // Hide navbar on overlay routes (for vMix screens) and standalone check-in confirmation screens
   if (
+    pathname === '/auth/signin' ||
+    pathname === '/member' || pathname?.startsWith('/member/') ||
+    pathname === '/admin' || pathname?.startsWith('/admin/') ||
     pathname?.startsWith('/sxsw/overlay') ||
     pathname?.startsWith('/checkin/confirmed') ||
     pathname?.startsWith('/attendance/confirmed') ||
@@ -90,11 +93,11 @@ export default function Navbar() {
     { href: "/", label: "Home" },
     { href: "/internships", label: "Internships" },
     { href: "/projects", label: "Projects" },
-    { href: "/highlights", label: "Highlights" },
+    { href: "/events/stories", label: "Stories" },
     { href: "/events", label: "Events" },
     { href: "/general-membership", label: "General Membership" },
     { href: "/portal", label: "Apply" },
-    { href: "/team", label: "Team" },
+    { href: "/people", label: "People" },
   ];
 
   navigationItems.push(
@@ -121,7 +124,9 @@ export default function Navbar() {
   // }
 
   const userRoles = session?.user?.roles || [];
-  const canAccessMember = userIsAdmin || userRoles.includes('PROJECT_TEAM_MEMBER');
+  const canAccessMember = canAccessMemberDashboard(userRoles);
+
+  if (!session?.user) navigationItems.push({ href: "/auth/signin", label: "Sign in" });
 
   if (canAccessMember) {
     navigationItems.push({ href: "/member", label: "Member Hub" });

@@ -18,7 +18,7 @@ export async function GET(
     }
 
     
-    const db = await getDb('abg-website');
+    const db = await getDb();
     const collection = db.collection('FormQuestion');
 
     const questions = await collection.find({ formId: id }).sort({ order: 1 }).toArray();
@@ -46,7 +46,7 @@ export async function POST(
     const data = await request.json();
 
     
-    const db = await getDb('abg-website');
+    const db = await getDb();
     const collection = db.collection('FormQuestion');
 
     // Get the highest order number for this form
@@ -102,7 +102,7 @@ export async function PUT(
     const data = await request.json();
 
     
-    const db = await getDb('abg-website');
+    const db = await getDb();
     const collection = db.collection('FormQuestion');
 
     const updateData = {
@@ -159,7 +159,7 @@ export async function DELETE(
     }
 
     
-    const db = await getDb('abg-website');
+    const db = await getDb();
     const collection = db.collection('FormQuestion');
 
     const result = await collection.deleteOne({ id: questionId, formId });

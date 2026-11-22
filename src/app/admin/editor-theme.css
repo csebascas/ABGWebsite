@@ -1,0 +1,30 @@
+/* Existing editing forms share the same surfaces and controls as the admin boards. */
+.adm .existing-view {
+  background: var(--a-bg);
+  color: var(--a-ink);
+  font-family: var(--aibg-body);
+  color-scheme: dark;
+}
+.adm.light .existing-view { color-scheme: light; }
+.adm .existing-view :where(h1, h2, h3) { font-family: var(--aibg-display); }
+.adm .existing-view h1 { font-size: 36px; line-height: 1; letter-spacing: -.01em; }
+.adm .existing-view :is(.border-gray-100, .border-gray-200, .border-gray-300, .divide-gray-200 > *) { border-color: var(--a-line); }
+.adm .existing-view :is(.shadow-md, .shadow-lg, .shadow-xl) { box-shadow: none; }
+.adm .existing-view :is(.rounded-lg.bg-white, .rounded-xl.bg-white, .rounded-2xl.bg-white) {
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+}
+.adm .existing-view :is(table, .font-mono) { font-variant-numeric: tabular-nums; }
+.adm .existing-view :is(th, td) { border-color: var(--a-line); }
+.adm .existing-view thead { background: var(--a-side); color: var(--a-sec); }
+.adm .existing-view :is(input, textarea)::placeholder { color: var(--a-sec); }
+.adm .existing-view :is(.admin-white-text, button.bg-blue-600):not(:disabled) {
+  background: var(--a-ink);
+  color: var(--a-bg);
+  border-radius: 999px;
+  font-weight: 600;
+}
+.adm .existing-view :is(a, button, select, textarea, input):focus-visible {
+  outline: 2px solid #ffcb05;
+  outline-offset: 3px;
+}

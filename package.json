@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "npm run clean && next dev -p 3001",
+    "dev": "npm run clean && NEXTAUTH_URL=http://localhost:3001 AIBG_LOCAL_PERSONAS=1 next dev -H 127.0.0.1 -p 3001",
     "dev:clean": "npm run clean && next dev",
     "clean": "rimraf .next",
     "clean:force": "rimraf .next",

@@ -1,9 +1,11 @@
 'use client';
+import './public-form.css';
 
+import { isUniversitySession } from '@/lib/local-personas';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { useSession, signIn, signOut } from 'next-auth/react';
+import { useSession, signOut } from 'next-auth/react';
 
 interface Question {
   id: string;
@@ -16,6 +18,7 @@ interface Question {
   minLength?: number;
   maxLength?: number;
   pattern?: string;
+  fileKind?: 'photo';
   matrixRows?: string | string[];
   matrixCols?: string | string[];
   matrixColumns?: string | string[];
@@ -60,6 +63,7 @@ export default function FormPage() {
   const searchParams = useSearchParams();
   const { data: session, status } = useSession();
   
+  const [formClosed, setFormClosed] = useState(false);
   const [form, setForm] = useState<FormData | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -289,6 +293,7 @@ export default function FormPage() {
   }, [applicantInfo, responses, session, form, submitted, isDraftLoading, draftInitialized]);
 
   const loadForm = async () => {
+    setFormClosed(false);
     try {
       const res = await fetch(`/api/forms/${slug}`);
       if (res.ok) {
@@ -325,6 +330,7 @@ export default function FormPage() {
                   options,
                   minLength: question.minLength ?? undefined,
                   maxLength: question.maxLength ?? undefined,
+                  fileKind: question.fileKind === 'photo' ? 'photo' : undefined,
                   pattern: question.pattern || undefined,
                   matrixRows: question.matrixRows || undefined,
                   matrixCols: question.matrixCols || question.matrixColumns || undefined,
@@ -360,6 +366,8 @@ export default function FormPage() {
         setFileInputKeys({});
       } else {
         const errorData = await res.json();
+        setForm(null);
+        setFormClosed(res.status === 403);
         setError(errorData.error || 'Form not found');
       }
     } catch (error) {
@@ -524,22 +532,6 @@ export default function FormPage() {
     setActiveSectionIndex(prev => Math.max(prev - 1, 0));
   };
 
-  const handleGoogleSignIn = () => {
-    signIn('google', {
-      callbackUrl: window.location.href,
-      hd: 'umich.edu', // Restrict to UMich domain
-      redirect: false
-    }).then((result) => {
-      if (result?.error) {
-        console.error('Sign in error:', result.error);
-        // If there's an error, try opening in new window
-        window.open(`/api/auth/signin/google?callbackUrl=${encodeURIComponent(window.location.href)}&hd=umich.edu`, '_blank');
-      } else if (result?.url) {
-        window.location.href = result.url;
-      }
-    });
-  };
-
   const handleViewSubmission = () => {
     openSubmissionPreview(existingSubmission?.submissionId || undefined);
   };
@@ -573,7 +565,7 @@ export default function FormPage() {
     }
 
     // Check authentication requirement
-    if (form.requireAuth && (!session?.user?.email || !session.user.email.endsWith('@umich.edu'))) {
+    if (form.requireAuth && (!session?.user?.email || !isUniversitySession(session))) {
       setError('This form requires authentication with a University of Michigan email address.');
       return;
     }
@@ -843,7 +835,7 @@ export default function FormPage() {
           <div className="text-white">
             <input
               type="file"
-              accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif"
+              accept={question.fileKind === 'photo' ? 'image/jpeg,image/png' : '.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif'}
               key={fileInputKeys[question.id] || 0}
               onChange={async (e) => {
                 const file = e.target.files?.[0];
@@ -852,8 +844,9 @@ export default function FormPage() {
                   return;
                 }
 
-                if (file.size > 10 * 1024 * 1024) {
-                  alert('File size must be less than 10MB');
+                const photo = question.fileKind === 'photo';
+                if (file.size > (photo ? 5 : 10) * 1024 * 1024 || (photo && !['image/jpeg', 'image/png'].includes(file.type))) {
+                  alert(photo ? 'Choose a JPG or PNG up to 5 MB.' : 'Choose a file up to 10 MB.');
                   bumpFileInputKey(question.id);
                   return;
                 }
@@ -881,7 +874,7 @@ export default function FormPage() {
               required={question.required}
             />
             <p className="text-xs text-white/70 mt-1">
-              Max file size: 10MB. Supported formats: PDF, DOC, DOCX, TXT, JPG, JPEG, PNG, GIF
+              {question.fileKind === 'photo' ? 'JPG or PNG, up to 5 MB.' : 'PDF, DOC, DOCX, TXT, JPG, JPEG, PNG or GIF, up to 10 MB.'}
             </p>
             {processingFiles[question.id] && (
               <div className="flex items-center space-x-2 mt-2">
@@ -1017,8 +1010,8 @@ export default function FormPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Form Not Found</h1>
-          <p className="text-gray-600">The form you're looking for doesn't exist or has been removed.</p>
+          <h1 className="text-2xl font-bold text-white mb-4">{formClosed ? 'Form closed' : 'Form unavailable'}</h1>
+          <p className="text-slate-200">{error || 'This form could not be loaded.'}</p>
         </div>
       </div>
     );
@@ -1028,7 +1021,7 @@ export default function FormPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Form Closed</h1>
+          <h1 className="text-2xl font-bold text-white mb-4">Form Closed</h1>
           <p className="text-gray-600">This form is no longer accepting submissions.</p>
         </div>
       </div>
@@ -1039,7 +1032,7 @@ export default function FormPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Deadline Passed</h1>
+          <h1 className="text-2xl font-bold text-white mb-4">Deadline Passed</h1>
           <p className="text-gray-600">
             The submission deadline for this form was {new Date(form.deadline).toLocaleString()}.
           </p>
@@ -1049,8 +1042,8 @@ export default function FormPage() {
   }
 
   // Check authentication requirement
-  if (form.requireAuth && (!session?.user?.email || !session.user.email.endsWith('@umich.edu'))) {
-    const callbackUrl = typeof window !== 'undefined' ? window.location.href : '';
+  if (form.requireAuth && (!session?.user?.email || !isUniversitySession(session))) {
+
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#00274c] to-[#1a2c45] flex items-center justify-center px-4">
@@ -1068,18 +1061,7 @@ export default function FormPage() {
               </p>
               {!session?.user ? (
                 <button
-                  onClick={() => signIn('google', { 
-                    callbackUrl,
-                    redirect: false
-                  }).then((result) => {
-                    if (result?.error) {
-                      console.error('Sign in error:', result.error);
-                      // If there's an error, try opening in new window
-                      window.open(`/api/auth/signin/google?callbackUrl=${encodeURIComponent(callbackUrl)}`, '_blank');
-                    } else if (result?.url) {
-                      window.location.href = result.url;
-                    }
-                  })}
+                  onClick={() => window.location.assign('/auth/signin?callbackUrl=' + encodeURIComponent(window.location.pathname + window.location.search))}
                   className="w-full bg-white hover:bg-gray-50 text-gray-900 font-medium py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
                 >
                   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -1373,6 +1355,11 @@ export default function FormPage() {
           animate={{ opacity: 1, y: 0 }}
           className="bg-white/10 backdrop-blur-sm rounded-xl p-6 md:p-8 border border-white/20 shadow-2xl"
         >
+          <ol className="public-form-steps" aria-label="Form sections">
+            {sectionsToRender.map((section, index) => <li key={section.id} aria-current={index === effectiveSectionIndex ? 'step' : undefined}>
+              <span>{index + 1}</span>{section.title}
+            </li>)}
+          </ol>
           {/* Form Header */}
           <div className="text-center mb-8 pb-6 border-b border-white/10">
             <h1 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: form?.textColor || '#ffffff' }}>

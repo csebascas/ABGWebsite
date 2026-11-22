@@ -1,0 +1,8 @@
+.access-message-board { min-height: 70svh; padding-bottom: 56px; }
+.access-message-board h1 { margin: 14px 0 0; max-width: 16ch; font-size: clamp(48px,6vw,72px); line-height: .95; }
+.access-message-board .sub { max-width: 44ch; }
+.access-message-board .bp { margin-top: 32px; }
+.access-message-board .access-help { margin-top: 28px; color: #bbb; font-size: 15px; }
+.access-message-board details { max-width: 52ch; margin-top: 24px; font-size: 16px; }
+.access-message-board summary { cursor: pointer; }
+.access-message-board details a { text-decoration: underline; text-underline-offset: 3px; }

@@ -1,253 +1,68 @@
 'use client';
+
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
-import { 
-  HomeIcon,
-  CalendarIcon,
-  CalendarDaysIcon,
-  UserGroupIcon,
-  DocumentTextIcon,
-  CogIcon,
-  ChartBarIcon,
-  BriefcaseIcon,
-  ClockIcon,
-  SparklesIcon,
-  InformationCircleIcon,
-  HandRaisedIcon,
-  RocketLaunchIcon,
-  BuildingOfficeIcon,
-  EnvelopeIcon,
-  BellIcon,
-  AcademicCapIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  Bars3Icon,
-  XMarkIcon,
-  SnowflakeIcon,
-} from '@heroicons/react/24/outline';
+import { useState } from 'react';
 
-// Snowflake icon component (Heroicons doesn't have one)
-const SnowflakeIconCustom = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18m-18 0l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
-  </svg>
-);
+export type AdminDestination = { name: string; href?: string; note?: string };
+export type AdminGroup = { name: string; items: AdminDestination[] };
 
-const navigationSections = [
-  {
-    name: '🔝 Priority',
-    key: 'priority',
-    items: [
-      { name: '⚡ AI Conference', href: '/admin/conference', icon: SparklesIcon },
-      { name: '❄️ Winter Takeover', href: '/admin/winter-takeover', icon: SnowflakeIconCustom, anthonyOnly: true },
-      { name: 'Meeting Attendance', href: '/admin/meetings', icon: CalendarDaysIcon },
-      { name: 'Recruitment Portal', href: '/admin/recruitment-portal', icon: AcademicCapIcon },
-      { name: 'Events', href: '/admin/events', icon: CalendarIcon },
-      { name: 'Forms', href: '/admin/forms', icon: DocumentTextIcon },
-      { name: 'Projects', href: '/admin/projects', icon: RocketLaunchIcon },
-      { name: 'Notifications', href: '/admin/notifications', icon: BellIcon },
-    ],
-  },
-  {
-    name: '🎯 Recruitment',
-    key: 'recruitment',
-    items: [
-      { name: 'Coffee Chats', href: '/admin/coffee-chats', icon: ClockIcon },
-      { name: 'Interviews', href: '/admin/interviews', icon: UserGroupIcon },
-      { name: 'Form Analytics', href: '/admin/analytics/forms', icon: ChartBarIcon },
-      { name: 'Recruitment Page', href: '/admin/recruitment', icon: CalendarIcon },
-    ],
-  },
-  {
-    name: '📰 Content & People',
-    key: 'content',
-    items: [
-      { name: 'Newsroom', href: '/admin/newsroom', icon: SparklesIcon },
-      { name: 'Team Members', href: '/admin/team', icon: UserGroupIcon },
-      { name: 'Users', href: '/admin/users', icon: CogIcon },
-      { name: 'Companies', href: '/admin/companies', icon: BuildingOfficeIcon },
-      { name: 'Internships', href: '/admin/internships', icon: BriefcaseIcon },
-    ],
-  },
-  {
-    name: '⚙️ Site Management',
-    key: 'site',
-    items: [
-      { name: 'Dashboard', href: '/admin', icon: HomeIcon },
-      { name: 'Hero Section', href: '/admin/hero', icon: SparklesIcon },
-      { name: 'About Section', href: '/admin/about', icon: InformationCircleIcon },
-      { name: 'Join Section', href: '/admin/join', icon: HandRaisedIcon },
-      { name: 'Newsletter', href: '/admin/newsletter', icon: EnvelopeIcon },
-    ],
-  },
-  {
-    name: '🔧 System',
-    key: 'system',
-    items: [
-      { name: 'Audit Log', href: '/admin/audit', icon: ChartBarIcon },
-      { name: 'Site Settings', href: '/admin/settings', icon: CogIcon },
-      { name: 'Changelog', href: '/admin/changelog', icon: ClockIcon },
-    ],
-  },
-];
+export function adminGroups(cycleId: string): AdminGroup[] {
+  const cycle = '/admin/recruitment-portal';
+  const inCycle = (part: string) => cycleId ? cycle + '/' + encodeURIComponent(cycleId) + '/' + part : cycle;
+  return [
+    { name: '', items: [{ name: 'Overview', href: '/admin' }] },
+    { name: 'Teams', items: [{ name: 'Portfolio', href: '/admin/portfolio' }] },
+    { name: 'Recruitment', items: [
+      { name: 'Cycle setup', href: '/admin/recruitment/setup' }, { name: 'Applicants', href: inCycle('applicants') },
+      { name: 'Reviews', href: inCycle('reviews') }, { name: 'Rankings', href: inCycle('rankings') },
+      { name: 'Interviews', href: inCycle('slots') }, { name: 'Communications', href: inCycle('communications') },
+      { name: 'Recruitment page', href: '/admin/recruitment' }, { name: 'Calibration', href: '/admin/calibration' },
+    ] },
+    { name: 'Meetings', items: [{ name: 'Meetings', href: '/admin/meetings' }, { name: 'Presenter screen', href: '/admin/meetings/presenter' }, { name: 'Attendance by member', href: '/admin/meetings/attendance' }] },
+    { name: 'Events & conference', items: [
+      { name: 'Events & registrations', href: '/admin/events' }, { name: 'Conference', href: '/admin/conference' },
+      { name: 'Check-in scanner', href: '/conference/checkin' },
+    ] },
+    { name: 'Site', items: [
+      { name: 'Site status', href: '/admin/site-status' }, { name: 'Site content', href: '/admin/content' }, { name: 'Hero', href: '/admin/hero' },
+      { name: 'About', href: '/admin/about' }, { name: 'Join', href: '/admin/join' },
+      { name: 'Member levels', href: '/admin/member-levels' }, { name: 'Projects', href: '/admin/projects' },
+      { name: 'Internships', href: '/admin/internships' }, { name: 'People', href: '/admin/team' },
+      { name: 'Companies', href: '/admin/companies' }, { name: 'Stories', href: '/admin/newsroom' },
+      { name: 'Seasonal theme', href: '/admin/seasonal-theme' }, { name: 'Winter takeover', href: '/admin/winter-takeover' },
+    ] },
+    { name: 'Treasury', items: [{ name: 'Reimbursements', href: '/admin/treasury/reimbursements' }, { name: 'Dues', href: '/admin/treasury/dues' }] },
+    { name: 'Members', items: [{ name: 'Users & roles', href: '/admin/users' }, { name: 'Permissions', href: '/admin/permissions' }] },
+    { name: 'Comms', items: [{ name: 'Newsletter', href: '/admin/newsletter' }, { name: 'Notifications', href: '/admin/notifications' }, { name: 'Forms', href: '/admin/forms' }] },
+    { name: 'System', items: [
+      { name: 'Semester rollover', href: '/admin/rollover' }, { name: 'Audit log', href: '/admin/audit' },
+      { name: 'Form analytics', href: '/admin/analytics/forms' }, { name: 'Website analytics', href: 'https://analytics.google.com' },
+      { name: 'Settings', href: '/admin/settings' }, { name: 'Changelog', href: '/admin/changelog' },
+    ] },
+  ];
+}
 
-export default function AdminSidebar() {
-  const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
-  const [expandedSections, setExpandedSections] = useState<string[]>(['priority']);
-  
-  // Load collapsed state from localStorage
-  useEffect(() => {
-    const saved = localStorage.getItem('adminSidebarCollapsed');
-    if (saved) setCollapsed(saved === 'true');
-    
-    const savedSections = localStorage.getItem('adminSidebarSections');
-    if (savedSections) setExpandedSections(JSON.parse(savedSections));
-  }, []);
-  
-  // Save state to localStorage
-  useEffect(() => {
-    localStorage.setItem('adminSidebarCollapsed', String(collapsed));
-  }, [collapsed]);
-  
-  useEffect(() => {
-    localStorage.setItem('adminSidebarSections', JSON.stringify(expandedSections));
-  }, [expandedSections]);
+export function currentAdminDestination(groups: AdminGroup[], pathname: string) {
+  const destinations = groups.flatMap(group => group.items.map(item => ({ ...item, group: group.name })));
+  return destinations.filter(item => item.href && (item.href === pathname || (item.href !== '/admin' && pathname.startsWith(item.href + '/'))))
+    .sort((a,b) => (b.href?.length || 0) - (a.href?.length || 0))[0];
+}
 
-  const toggleSection = (key: string) => {
-    setExpandedSections(prev => 
-      prev.includes(key) 
-        ? prev.filter(k => k !== key)
-        : [...prev, key]
-    );
-  };
-  
-  const expandAll = () => {
-    setExpandedSections(navigationSections.map(s => s.key));
-  };
-  
-  const collapseAll = () => {
-    setExpandedSections([]);
-  };
-
-  // Check if current page is in a section
-  const isInSection = (section: typeof navigationSections[0]) => {
-    return section.items.some(item => pathname === item.href);
-  };
-
-  return (
-    <div 
-      className={`${collapsed ? 'w-16' : 'w-48 md:w-64'} bg-[#00274c] text-white h-full flex flex-col border-r border-gray-200 transition-all duration-300`} 
-      style={{backgroundColor: '#00274c', color: 'white'}}
-    >
-      {/* Header with collapse button */}
-      <div className="p-3 md:p-4 border-b border-white/10 flex-shrink-0 flex items-center justify-between">
-        {!collapsed && (
-          <div>
-            <h1 className="text-lg md:text-xl font-bold" style={{color: 'white'}}>ABG Admin</h1>
-            <p className="text-xs mt-1 hidden sm:block text-white/60">Content Management</p>
-          </div>
-        )}
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {collapsed ? (
-            <Bars3Icon className="w-5 h-5 text-white" />
-          ) : (
-            <XMarkIcon className="w-5 h-5 text-white" />
-          )}
-        </button>
-      </div>
-
-      {/* Expand/Collapse All buttons */}
-      {!collapsed && (
-        <div className="px-3 py-2 border-b border-white/10 flex gap-2">
-          <button
-            onClick={expandAll}
-            className="flex-1 text-xs py-1.5 px-2 bg-white/5 hover:bg-white/10 rounded text-white/70 hover:text-white transition-colors"
-          >
-            Expand All
-          </button>
-          <button
-            onClick={collapseAll}
-            className="flex-1 text-xs py-1.5 px-2 bg-white/5 hover:bg-white/10 rounded text-white/70 hover:text-white transition-colors"
-          >
-            Collapse All
-          </button>
-        </div>
-      )}
-
-      {/* Navigation - with scrollbar */}
-      <nav className="flex-1 px-2 py-3 overflow-y-auto">
-        {navigationSections.map((section) => {
-          const isExpanded = expandedSections.includes(section.key);
-          const hasActivePage = isInSection(section);
-          
-          return (
-            <div key={section.key} className="mb-2">
-              {/* Section Header */}
-              {!collapsed ? (
-                <button
-                  onClick={() => toggleSection(section.key)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors ${
-                    hasActivePage ? 'bg-white/10' : 'hover:bg-white/5'
-                  }`}
-                >
-                  <span className="text-xs font-semibold text-white/80 truncate">
-                    {section.name}
-                  </span>
-                  {isExpanded ? (
-                    <ChevronDownIcon className="w-4 h-4 text-white/60 flex-shrink-0" />
-                  ) : (
-                    <ChevronRightIcon className="w-4 h-4 text-white/60 flex-shrink-0" />
-                  )}
-                </button>
-              ) : (
-                <div className="h-px bg-white/10 my-2" />
-              )}
-              
-              {/* Section Items */}
-              {(isExpanded || collapsed) && (
-                <div className={`${collapsed ? '' : 'ml-2 mt-1'} space-y-0.5`}>
-                  {section.items.map((item) => {
-                    const isActive = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.name}
-                        href={item.href}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 ${
-                          isActive
-                            ? 'bg-white/20 border-l-4 border-yellow-400'
-                            : 'hover:bg-white/5'
-                        } ${collapsed ? 'justify-center' : ''}`}
-                        style={{color: 'white', textDecoration: 'none'}}
-                        title={collapsed ? item.name : undefined}
-                      >
-                        <item.icon className="w-4 h-4 flex-shrink-0" style={{color: 'white'}} />
-                        {!collapsed && (
-                          <span className="truncate text-sm" style={{color: 'white'}}>{item.name}</span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </nav>
-
-      {/* Footer */}
-      <div className="p-2 md:p-4 border-t border-white/10 flex-shrink-0">
-        {!collapsed && (
-          <p className="text-center md:text-left" style={{color: 'white', fontSize: '0.75rem'}}>
-            © 2025 ABG
-          </p>
-        )}
-      </div>
-    </div>
-  );
-} 
+export default function AdminSidebar({ groups, pathname, cycleSelector }: { groups: AdminGroup[]; pathname: string; cycleSelector: React.ReactNode }) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const current = currentAdminDestination(groups, pathname);
+  return <aside className="as" aria-label="Admin sections">
+    <div className="as-top"><Link href="/"><img src="/redesign/assets/bc14532279f6ddb3.png" alt="AIBG home" /></Link><span>Admin</span></div>
+    {groups.map(group => {
+      const isOpen = !group.name || (expanded[group.name] ?? current?.group === group.name);
+      return <div className="ag" key={group.name}>
+        {group.name && <button className="ag-h" type="button" aria-expanded={isOpen} onClick={() => setExpanded({ ...expanded, [group.name]: !isOpen })}>
+          {group.name}<svg className="chev" aria-hidden="true" viewBox="0 0 12 12"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+        </button>}
+        {isOpen && <div className="ag-i">{group.name === 'Recruitment' && !pathname.endsWith('/applicants') && pathname !== '/admin/recruitment/setup' && cycleSelector}{group.items.map(item => item.href ?
+          <Link className="ai" key={item.name} href={item.href} aria-current={current?.name === item.name && current.group === group.name ? 'page' : undefined}>{item.name}</Link> :
+          <span className="ai disabled" key={item.name} aria-disabled="true" title={item.note}>{item.name}<small>Unavailable</small></span>)}</div>}
+      </div>;
+    })}
+  </aside>;
+}

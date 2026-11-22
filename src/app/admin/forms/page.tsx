@@ -39,6 +39,7 @@ type FormQuestion = {
   title: string;
   description: string;
   type: QuestionType;
+  fileKind?: 'photo';
   required: boolean;
   options: string[];
   matrixRows?: string[];
@@ -175,6 +176,7 @@ function normalizeQuestion(question: any, index: number): FormQuestion {
     title: question?.title || question?.question || `Question ${index + 1}`,
     description: question?.description || '',
     type: (question?.type || 'TEXT') as QuestionType,
+    fileKind: question?.fileKind === 'photo' ? 'photo' : undefined,
     required: Boolean(question?.required),
     options,
     matrixRows: finalMatrixRows,
@@ -711,6 +713,7 @@ export default function FormsAdminPage() {
           title: question.title,
           description: question.description,
           type: question.type,
+          fileKind: question.type === 'FILE' ? question.fileKind : undefined,
           required: question.required,
           options: question.options,
           matrixRows: question.matrixRows,
@@ -804,6 +807,7 @@ export default function FormsAdminPage() {
               title: question.title,
               description: question.description,
               type: question.type,
+              fileKind: question.type === 'FILE' ? question.fileKind : undefined,
               required: question.required,
               options: question.options,
               matrixRows: question.matrixRows,

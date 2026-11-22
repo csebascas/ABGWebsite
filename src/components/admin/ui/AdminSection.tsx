@@ -19,16 +19,16 @@ export default function AdminSection({
   className = '',
 }: AdminSectionProps) {
   return (
-    <section className={`bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden ${className}`}>
-      <div className="flex flex-col gap-2 px-6 py-5 border-b border-gray-100 md:flex-row md:items-center md:justify-between">
+    <section className={`adm-ui-card ${className}`}>
+      <div className="adm-ui-card__head">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-          {description && <p className="text-sm text-gray-500">{description}</p>}
+          <h2>{title}</h2>
+          {description && <p>{description}</p>}
         </div>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+        {actions && <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>{actions}</div>}
       </div>
-      <div className="p-6">{children}</div>
-      {footer && <div className="px-6 py-4 bg-gray-50 border-t border-gray-100">{footer}</div>}
+      <div className="adm-ui-card__body">{children}</div>
+      {footer && <div className="adm-ui-card__foot">{footer}</div>}
     </section>
   );
 }
