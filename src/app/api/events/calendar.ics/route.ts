@@ -1,10 +1,8 @@
 import { getDb } from '@/lib/mongodb';
 import { NextResponse } from 'next/server';
-import { buildIcs, type CalendarItem } from '@/lib/calendar-links';
+import { buildIcs, eventToCalendarItem, type CalendarItem } from '@/lib/calendar-links';
 
 export const dynamic = 'force-dynamic';
-
-const TWO_HOURS = 2 * 60 * 60 * 1000;
 
 // Subscribable iCalendar feed of published events (Google Calendar "From URL", Apple/Outlook).
 export async function GET() {
@@ -13,28 +11,22 @@ export async function GET() {
     const db = await getDb('abg-website');
     events = await db
       .collection('Event')
-      .find({ published: { $in: [true, 1] } })
-      .sort({ eventDate: 1 })
+      // Same filter as /api/events (the public page): published main events only.
+      .find({
+        published: { $in: [true, 1] },
+        $or: [{ isMainEvent: { $in: [true, 1] } }, { isMainEvent: { $exists: false } }],
+      })
       .toArray();
   } catch (error) {
     console.error('Error building events calendar feed:', error);
     return new NextResponse('Failed to build calendar', { status: 500 });
   }
 
-  const items: CalendarItem[] = [];
-  for (const e of events) {
-    const start = new Date(e.eventDate);
-    if (isNaN(start.getTime())) continue;
-    const end = e.endDate ? new Date(e.endDate) : new Date(start.getTime() + TWO_HOURS);
-    items.push({
-      id: String(e.id ?? e._id),
-      title: e.title,
-      start,
-      end: isNaN(end.getTime()) || end <= start ? new Date(start.getTime() + TWO_HOURS) : end,
-      description: e.description,
-      location: [e.venue, e.location].filter(Boolean).join(', ') || undefined,
-    });
-  }
+  // Same eventDate -> date fallback as the public /events page.
+  const items = events
+    .map(eventToCalendarItem)
+    .filter((item): item is CalendarItem => item !== null)
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   return new NextResponse(buildIcs(items, 'ABG at Michigan Events'), {
     headers: {

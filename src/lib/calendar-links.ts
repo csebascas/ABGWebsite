@@ -14,6 +14,46 @@ export interface CalendarItem {
   href?: string;
 }
 
+const DEFAULT_DURATION = 2 * 60 * 60 * 1000;
+
+/** Fields of an Event record needed to place it on a calendar. */
+export interface EventLike {
+  id?: unknown;
+  _id?: unknown;
+  title: string;
+  eventDate?: string | Date | null;
+  date?: string | Date | null;
+  endDate?: string | Date | null;
+  description?: string;
+  venue?: string;
+  location?: string;
+}
+
+/**
+ * Turns an Event record into a CalendarItem, or null if it has no usable date.
+ * Uses `eventDate`, falling back to the older `date` field. Events with no valid
+ * `endDate` last 2 hours. The public page and the .ics feed both use this, so
+ * they always agree on which events exist and when.
+ */
+export function eventToCalendarItem(event: EventLike): CalendarItem | null {
+  const raw = event.eventDate || event.date;
+  if (!raw) return null;
+  const start = new Date(raw);
+  if (isNaN(start.getTime())) return null;
+  const end = event.endDate ? new Date(event.endDate) : null;
+  return {
+    id: String(event.id ?? event._id),
+    title: event.title,
+    start,
+    end:
+      end && !isNaN(end.getTime()) && end > start
+        ? end
+        : new Date(start.getTime() + DEFAULT_DURATION),
+    description: event.description,
+    location: [event.venue, event.location].filter(Boolean).join(', ') || undefined,
+  };
+}
+
 const pad = (n: number) => n.toString().padStart(2, '0');
 
 function toUtcStamp(d: Date): string {

@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react'
 import FloatingShapes from './FloatingShapes'
 import Link from 'next/link'
 import EventCalendar from './EventCalendar'
-import type { CalendarItem } from '@/lib/calendar-links'
+import { eventToCalendarItem, type CalendarItem } from '@/lib/calendar-links'
 
 // Helper function to check if event is SXSW
 const isSXSWEvent = (title: string): boolean => {
@@ -74,19 +74,10 @@ const EventsListDesign = ({
   }, []);
 
   const calendarItems: CalendarItem[] = events
-    .map((event) => {
-      const start = new Date(event.eventDate || event.date);
-      if (isNaN(start.getTime())) return null;
-      const end = event.endDate ? new Date(event.endDate) : new Date(start.getTime() + 2 * 60 * 60 * 1000);
-      return {
-        id: event.id,
-        title: event.title,
-        start,
-        end: isNaN(end.getTime()) || end <= start ? new Date(start.getTime() + 2 * 60 * 60 * 1000) : end,
-        description: event.description,
-        location: [event.venue, event.location].filter(Boolean).join(', ') || undefined,
-        href: isSXSWEvent(event.title) ? '/sxsw' : `/events/${event.id}`,
-      } as CalendarItem;
+    .map((event): CalendarItem | null => {
+      const item = eventToCalendarItem(event);
+      if (!item) return null;
+      return { ...item, href: isSXSWEvent(event.title) ? '/sxsw' : `/events/${event.id}` };
     })
     .filter((item): item is CalendarItem => item !== null);
 
